@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muscle Map</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#e3e0da"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Muscle Map">
+<meta name="apple-mobile-web-app-title" content="Muscle Map">
+<meta property="og:title" content="Muscle Map">
+<meta property="og:description" content="瑜伽與攀岩的肌肉地圖">
+<meta property="og:image" content="cover.jpg">
+<style>
+/* VOICE: 安靜、清楚的學習工具，像解剖課的標本卡。
+   IDEA: 解剖標本卡片盒——一張示意圖，加上一疊可翻的肌肉卡。
+   PICTURE: 上半身示意圖（後面／前面），肌肉依動作亮起。
+   COLOUR and TYPE: 白底、深墨字；肌肉紅為主，肌腱藍為輔，骨色淺灰。系統黑體。
+   LAYOUT: 手機優先，單欄；分頁列在上方，圖在第一屏。 */
+:root{color-scheme:light;
+--bg:light-dark(#e3e0da,#121416);--ink:light-dark(#1f1e1c,#e9ecef);--mute:light-dark(#5f5b55,#a3abb3);
+--line:light-dark(#cdc8bf,#2b3036);--panel:light-dark(#efede9,#1b1e22);
+--red:light-dark(#b8362f,#e2645b);--blue:light-dark(#2f5fa8,#7ea6e6);--green:light-dark(#2f7d55,#6cc596);
+--bone:light-dark(#ddd6c8,#bdb5a6);--bone-hi:light-dark(#f8f4ec,#e2dccf);--boneline:light-dark(#a39c8e,#8a8276);--skin:light-dark(#efe5dc,#2b2624);--musc:light-dark(#a9463c,#a84a40);--musc-edge:light-dark(#6c1f18,#4a120d);--musc-hl:light-dark(#d8392c,#e8493b);--tendon:light-dark(#f1e9de,#d6cdbf);--amber:light-dark(#8a5a00,#e3b45a)}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0 0 .4em;text-wrap:balance}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:16px max(4vw,14px) 0;max-width:1100px;margin:auto}
+header h1{font-size:clamp(24px,5vw,34px)}
+header p{margin:0 0 10px;color:var(--mute);font-size:14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:4px max(4vw,14px) 10px;max-width:1100px;margin:auto;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:999px;border:1px solid var(--line);font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:600px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;overflow:visible;padding:4px 10px 8px}nav a{justify-content:center;padding:6px 4px;font-size:13.5px;min-height:38px;white-space:nowrap}}
+main{max-width:1100px;margin:auto;padding:16px max(4vw,14px) 60px}
+section[data-view]{display:none}section[data-view].on{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:6px 0 0}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;vertical-align:1px}
+.t-fact{color:var(--green)}.t-inf{color:var(--amber)}.t-chk{color:var(--red)}
+</style>
+<header>
+  <h1>Muscle Map</h1>
+  </header>
+<nav id="tabs">
+  <a href="#body">Body</a><a href="#map" title="Shoulder & Arm 肩膀與手臂" aria-label="Shoulder and arm">★</a><a href="#muscles">Cards</a><a href="#topics">Topics</a><a href="#quiz">Practice</a><a href="#todo">About</a>
+</nav>
+
+<main>
+
+<section data-view="map">
+<style>
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:760px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+.ovl-top{position:absolute;left:8px;top:8px;right:124px;display:flex;flex-wrap:wrap;gap:4px;z-index:2}
+.ob{font-size:13px;padding:5px 10px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);cursor:pointer}
+.ob[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ob[data-layer=sup],.ob#clearBtn{margin-left:6px}
+.rail{position:absolute;top:8px;right:8px;bottom:8px;width:112px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;z-index:2;padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.rail #jointChips,.rail #moveChips{display:flex;flex-direction:column;gap:4px}
+.rlab{font-size:11px;color:var(--mute);margin:2px 2px 0}
+.rchip{text-align:left;font-size:14px;line-height:1.2;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);min-height:40px;cursor:pointer;color:var(--ink)}
+.rchip small{display:block;font-size:10.5px;color:var(--mute);margin-top:2px}
+.rchip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.rchip[aria-pressed=true] small{color:inherit;opacity:.75}
+.rchip:focus-visible,.ob:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+@media(max-width:760px){.mapgrid .figwrap{position:sticky;top:var(--navh,60px);z-index:4;background:var(--bg);padding:6px 0 4px;border-radius:0}#stage{height:54vh;min-height:300px}#cardOut,#moveOut{scroll-margin-top:calc(var(--navh,60px) + 54vh + 16px)}}
+.figwrap{background:var(--panel);border-radius:18px;padding:10px 10px 6px}
+#stage{position:relative;height:min(68vh,620px);min-height:380px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,light-dark(#faf9f6,#2a2d33),light-dark(#dcd8d0,#15171a))}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#glmsg{position:absolute;inset:auto 0 45% 0;text-align:center;color:var(--mute);font-size:15px;pointer-events:none}
+#tapname{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 140px);font-size:15px;font-weight:600;background:color-mix(in srgb,var(--bg) 80%,transparent);border-radius:8px;padding:2px 8px;pointer-events:none}
+#tapname:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 13px;min-height:40px;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,nav a:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.skin{fill:var(--skin)}
+.bone{fill:url(#boneG);stroke:var(--boneline);stroke-width:.8}
+.rib{fill:none;stroke:var(--bone);stroke-width:5;stroke-linecap:round}
+.crest{fill:none;stroke:var(--bone);stroke-width:7;stroke-linecap:round}
+.m{cursor:pointer;transition:opacity .25s}
+.m .mb{fill:var(--musc);stroke:var(--musc-edge);stroke-width:.8;transition:fill .25s}
+.m.dim{opacity:.25}
+.m.hl .mb{fill:var(--musc-hl)}
+.m.hl2 .mb{fill:var(--blue)}
+.m.sel .mb{stroke:var(--ink);stroke-width:2.4}
+.tendon{fill:var(--tendon);stroke:var(--musc-edge);stroke-width:.5;pointer-events:none}
+#layerNote{font-size:13px;color:var(--mute);margin:6px 6px 0;min-height:0}
+#layerNote .chip{font-size:13px;padding:4px 10px;min-height:34px;margin-left:4px}
+.fignote{font-size:12px;color:var(--mute);margin:4px 6px}
+.movebox h3{font-size:19px}
+ol.syn{padding-left:1.4em;margin:6px 0 10px}
+ol.syn li{margin:3px 0}
+ol.syn button{background:none;border:0;padding:4px 0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;cursor:pointer;font-size:16px;min-height:32px}
+.small{font-size:13px;color:var(--mute)}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px;background:var(--panel)}
+.card h3{font-size:21px;margin-bottom:2px}
+.card .en{color:var(--mute);font-size:13px;margin-bottom:8px}
+dl.aoin{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px 6px;margin:8px 0}
+dl.aoin dt{font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;text-align:center;height:1.6em;font-size:14px;line-height:1.6em}
+dl.aoin dd{margin:0}
+dl.aoin dd div{margin:0 0 2px}
+textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel);color:var(--ink);min-height:70px}
+</style>
+<div class="mapgrid">
+  <div class="figwrap">
+    <div id="stage"><canvas id="gl" aria-label="肩膀與手臂的 3D 肌肉模型，可以拖曳旋轉、兩指縮放"></canvas>
+      <div class="ovl-top" role="group" aria-label="視角與層次">
+        <button class="ob" data-view-btn="back" aria-pressed="true">後</button><button class="ob" data-view-btn="front" aria-pressed="false">前</button><button class="ob" data-view-btn="side" aria-pressed="false">側</button>
+        <button class="ob" data-layer="sup" aria-pressed="true">全部</button><button class="ob" data-layer="deep" aria-pressed="false">深層</button>
+        <button class="ob" id="clearBtn" aria-pressed="false">清除</button>
+      </div>
+      <div class="rail" aria-label="選關節與動作">
+        <div class="rlab">關節</div><div id="jointChips" role="group" aria-label="關節"></div>
+        <div class="rlab">動作</div><div id="moveChips" role="group" aria-label="動作"></div>
+      </div>
+      <div id="glmsg" aria-live="polite"></div><div id="tapname" aria-live="polite"></div>
+    </div>
+    <div id="layerNote" aria-live="polite"></div>
+  </div>
+  <div class="movebox">
+    <div id="moveOut"><p class="small">在模型右邊選一個關節或動作。清單順序依書中「協同肌」頁，代表對該動作的貢獻度，由高到低。點模型上的肌肉可以看卡片；「深層」會拿掉斜方肌、闊背肌、三角肌、胸大肌。</p></div>
+    <div id="cardOut"></div>
+  </div>
+</div>
+<p class="fignote">單指拖曳旋轉、兩指縮放。3D 模型：<a href="https://caskanatomy.info/open3dviewer/">Open3DModel</a>（Open3D project, Jan Kooloos, RadboudUMC, Eungyeol Lee, LUMC et al.），授權 CC BY-SA；這裡合併了三個模型、拿掉韌帶與滑囊，並鏡像出左側，修改後的模型同樣以 CC BY-SA 提供。3D 程式庫：three.js（MIT）。</p>
+</section>
+
+<section data-view="body">
+<style>
+#bstage{position:relative;height:min(72vh,680px);min-height:380px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,light-dark(#faf9f6,#2a2d33),light-dark(#dcd8d0,#15171a))}
+#bstage canvas{display:block;width:100%;height:100%;touch-action:none}
+#bstage .ovl-top{right:124px}
+#bmoves{display:flex;flex-direction:column;gap:4px}#bmoves .rchip{min-height:34px;padding:4px 7px;font-size:13.5px;user-select:none;-webkit-user-select:none}#bmoves .rchip small{font-size:10px;margin-top:0}#bmoves .rchip[hidden]{display:none}.bseg{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:2px}.bseg button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:3px 2px;font-size:13px;line-height:1.15;cursor:pointer;color:var(--mute);user-select:none;-webkit-user-select:none}.bseg button small{display:block;font-size:9.5px}.bseg button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+#bmsg{position:absolute;inset:auto 130px 10px 10px;font-size:13px;color:var(--mute)}
+.bwrap{position:relative}
+@media(max-width:760px){.bwrap{position:sticky;top:var(--navh,60px);z-index:4;background:var(--bg);padding:6px 0 4px}#bstage{height:58vh;min-height:320px}}
+#bsearch{flex:1 1 140px;min-width:0;font:inherit;font-size:14px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.bbar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#binfo .zh{font-size:20px;font-weight:700}
+#binfo .en{color:var(--mute)}
+#bhits{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#bmoveOut:empty{display:none}
+</style>
+<div class="bwrap"><div id="bstage">
+  <div class="ovl-top">
+    <button class="ob" data-bview="front" aria-pressed="true">前</button><button class="ob" data-bview="back" aria-pressed="false">後</button><button class="ob" data-bview="side" aria-pressed="false">側</button>
+    <button class="ob" data-blayer="all" aria-pressed="true" style="margin-left:6px">全部</button><button class="ob" data-blayer="muscle" aria-pressed="false">肌肉</button><button class="ob" data-blayer="bone" aria-pressed="false">骨骼</button>
+  </div>
+  <div class="rail" aria-label="選動作"><div id="bmoves" role="group" aria-label="動作"></div></div>
+  <button class="ob" id="bplay" hidden style="position:absolute;left:8px;bottom:10px;z-index:3">❚❚ 暫停動作</button>
+  <div id="bmsg">打開這一頁後才會下載模型（約 5.5 MB）。</div>
+</div></div>
+<div id="bmoveOut" class="card"></div>
+<div class="bbar">
+  <input id="bsearch" type="search" placeholder="搜尋肌肉或骨頭（中文或英文）" aria-label="搜尋肌肉或骨頭">
+  <button class="ob" id="bpeel" disabled>剝開這條</button><button class="ob" id="bshowall">全部放回</button>
+</div>
+<div id="bhits"></div>
+<div id="binfo" class="card" style="margin-top:10px"><p class="small">點模型上的肌肉或骨頭，這裡會顯示中英文名稱。想看深層，就點一條肌肉再按「剝開這條」，把它暫時藏起來。</p></div>
+<p class="small" style="margin-top:10px">名稱旁標 <span class="tag t-fact">書上</span> 的是書上的用詞；標 <span class="tag t-chk">待核對</span> 的是我翻的，還沒對照書。背部和髖部的肌肉卡（A／O／I／N）在「Cards」分頁，卡片上的「在全身模型上看」會跳回這裡亮起那條肌肉。</p>
+<p class="fignote small">3D 模型：Z-Anatomy（CC BY-SA 4.0），源自 BodyParts3D（The Database Center for Life Science，CC BY-SA 2.1 Japan）。本頁已簡化網格並只保留肌肉、肌腱與骨骼，修改後的模型同樣以 CC BY-SA 4.0 提供。</p>
+</section>
+
+<section data-view="topics">
+<style>
+.topic{border-top:1px solid var(--line);padding:18px 0 8px}
+.topic h2{font-size:clamp(22px,4.5vw,28px)}
+.topic p,.topic li{max-width:70ch}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:10px 0}
+@media(max-width:560px){.pair{grid-template-columns:minmax(0,1fr)}}
+.box{border-radius:14px;padding:12px 14px;background:var(--panel)}
+.box h3{font-size:17px}
+.box.up{border-left:5px solid var(--red)}.box.down{border-left:5px solid var(--blue)}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink)}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.q{font-weight:600}
+</style>
+<div class="topic" id="t-shrug">
+  <h2>主題一：聳肩——肩胛骨往上，還是往下？</h2>
+  <p><span class="tag t-fact">書上</span> 「肩胛胸廓關節」協同肌頁（IMG_3559）把移動肩胛骨的肌肉分成兩組，兩組互為拮抗：</p>
+  <div class="pair">
+    <div class="box up"><h3>上提（聳肩）Elevation</h3><ol><li>斜方肌（上段纖維、單邊）<span class="small"> Trapezius, upper fibers</span></li><li>大菱形肌<span class="small"> Rhomboid major</span></li><li>小菱形肌<span class="small"> Rhomboid minor</span></li><li>提肩胛肌（單邊）<span class="small"> Levator scapulae</span></li></ol></div>
+    <div class="box down"><h3>下壓 Depression</h3><ol><li>斜方肌（下段纖維）<span class="small"> Trapezius, lower fibers</span></li><li>前鋸肌（起點固定）<span class="small"> Serratus anterior</span></li><li>胸小肌<span class="small"> Pectoralis minor</span></li></ol></div>
+  </div>
+  <button class="btn" data-goto="ss_elev,ss_dep">在圖譜上比較這兩組</button>
+  <p><span class="tag t-fact">書上</span> 斜方肌一條肌肉有三段纖維：上段會上提肩胛骨，下段會下壓肩胛骨，中段負責內收和穩定。上段和下段都會讓肩胛骨上旋。</p>
+  <p><span class="tag t-inf">推論</span> 所以「聳肩」不等於「斜方肌太用力」。比較可能的情況是上段做得多、下段做得少。這個推論還需要有人實際觀察你的動作才能確認。</p>
+  <p><span class="tag t-fact">書上</span> 書中肩胛骨「下壓」的清單裡沒有闊背肌。闊背肌被列在肩膀（肩盂肱骨關節）的伸展、內收、內旋。</p>
+  <p><span class="tag t-inf">推論</span> 攀岩常說「用闊背肌把肩膀壓下來」。闊背肌的止端在上臂骨，不在肩胛骨，所以它是拉上臂、間接把肩帶往下帶。這跟書上「直接移動肩胛骨」的肌肉是不同層次的說法。</p>
+  <details><summary>費曼練習：用你自己的話回答</summary>
+    <p class="q">1. 聳肩時，肩胛骨往哪個方向移動？清單裡哪幾條肌肉在做這件事？</p>
+    <p class="q">2. 如果斜方肌上段和下段同時出力，肩胛骨的上下移動會怎樣？那它們一起會造成什麼動作？</p>
+    <textarea data-note="feyn-shrug" aria-label="我的回答"></textarea>
+    <details><summary>看書上的答案</summary><p>1. 往上（上提）：斜方肌上段、大小菱形肌、提肩胛肌。<br>2. 上提和下壓會互相抵消；兩段都會讓肩胛骨「上旋」，所以一起出力時，主要的結果是上旋（書上：斜方肌上段與下段纖維都列在肩胛骨上旋）。</p></details>
+  </details>
+</div>
+
+<div class="topic" id="t-post">
+  <h2>主題二：肩膀後側，攀岩隔天酸的那一區</h2>
+  <p>你指出的是 C 區：肩膀後側、肩胛骨上面。這一區有五條肌肉：</p>
+  <div class="pair">
+    <div class="box"><h3>固定肩關節、往外轉</h3><p><span class="tag t-fact">書上</span> 棘下肌（Infraspinatus）、小圓肌（Teres minor）：外旋、內收肩膀，<b>把肱骨頭固定在關節盂中</b>。</p></div>
+    <div class="box"><h3>把手臂往後拉</h3><p><span class="tag t-fact">書上</span> 三角肌後面纖維（Deltoid, posterior fibers）：伸展、外旋、水平外展。大圓肌（Teres major）：伸展、內收、內旋，作用跟闊背肌（Latissimus dorsi）一樣。</p></div>
+  </div>
+  <button class="btn" data-goto="gh_ext,gh_er">在圖譜上看「伸展」與「外旋」</button>
+  <h3 style="margin-top:16px">你的自我觸診紀錄（2026-12-05）</h3>
+  <ul>
+    <li>手肘貼身、前臂往外轉（外旋）：肩膀會彈響，不會痛。</li>
+    <li>手臂伸直往後抬（伸展）：手指下的肌肉明顯變硬。</li>
+    <li>痠痛是攀岩隔天才出現。</li>
+  </ul>
+  <p><span class="tag t-fact">已知</span> 延遲性肌肉痠痛（DOMS）通常在運動後 24～72 小時最明顯，本身不代表受傷。</p>
+  <p><span class="tag t-inf">推論</span> 伸展時變硬，表示三角肌後面纖維、大圓肌或闊背肌有出力；這個測法分不出是哪一條。肌肉在出力不等於在代償：手臂往後時它們本來就該收縮。</p>
+  <details><summary>費曼練習：大圓肌和闊背肌</summary>
+    <p class="q">兩條的作用一模一樣（伸展、內收、內旋），為什麼書上要分成兩條？提示：比較它們的起端。</p>
+    <textarea data-note="feyn-post" aria-label="我的回答"></textarea>
+    <details><summary>看書上的資料和推論</summary><p><span class="tag t-fact">書上</span> 大圓肌起端：肩胛下角和肩胛骨外側緣下方 1/3。闊背肌起端：肩胛下角、最後六節胸椎、最後三或四根肋骨、胸腰筋膜、後髂嵴。</p><p><span class="tag t-inf">推論</span> 大圓肌只連接肩胛骨和上臂骨；闊背肌從脊椎和骨盆一路連到上臂骨。所以闊背肌能把手臂和整個軀幹連在一起出力，大圓肌只在肩膀這一段出力。</p></details>
+  </details>
+  <p class="small">彈響不痛通常無害；若出現疼痛、無力、活動範圍變小，請找醫師或物理治療師評估。這個 app 無法判斷你的身體狀況。</p>
+</div>
+</section>
+
+<section data-view="muscles">
+<style>
+.filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.filter input{font:16px inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);min-height:44px;flex:1 1 200px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 14px}
+</style>
+<div class="filter"><input id="mq" type="search" placeholder="搜尋肌肉、骨頭或動作，例如「肩胛下角」" aria-label="搜尋"><span id="mcount" class="small"></span></div>
+<div id="mgrid" class="mgrid"></div>
+</section>
+
+<section data-view="quiz">
+<style>
+.qcard{max-width:640px;border:1px solid var(--line);border-radius:18px;padding:18px}
+.qcard .stem{font-size:20px;font-weight:600;margin:6px 0 12px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:48px;cursor:pointer;font-size:16px}
+.opt.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.opt.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.score{font-size:14px;color:var(--mute)}
+</style>
+<div class="chips" role="group" aria-label="題型">
+  <button class="chip" data-qt="move" aria-pressed="true">動作 → 肌肉</button>
+  <button class="chip" data-qt="act" aria-pressed="false">肌肉 → 作用</button>
+  <button class="chip" data-qt="oi" aria-pressed="false">起端與止端</button>
+</div>
+<div class="qcard" id="qcard"></div>
+<p class="small">題目全部從書上的資料自動出題，不含推論。</p>
+</section>
+
+<section data-view="todo">
+<style>.todo li{margin:6px 0}</style>
+<h2>About</h2>
+<p>瑜伽與攀岩的肌肉地圖。資料來自《人體解剖全書》（第三版）：肩膀與手臂、背部（脊柱）、髖部的肌肉卡與協同肌都已加入。</p>
+<div class="legend"><span><span class="tag t-fact">書上</span> 書中寫明的事實</span><span><span class="tag t-inf">推論</span> 由起止點與力學推出，未經研究證實</span><span><span class="tag t-chk">待核對</span> 照片反光或未拍到</span></div>
+<p class="small">3D 模型：肩膀與手臂為 Open3DModel（CC BY-SA）；全身為 Z-Anatomy（CC BY-SA 4.0，源自 BodyParts3D）。App 圖示由 Gemini 製作。</p>
+<h2 style="margin-top:22px">待補資料</h2>
+<p>照片已經全部到齊（2026-12-07）：第 2 章肩膀與手臂、第 4 章脊椎與胸廓、第 6 章骨盆與大腿。</p>
+<h3>還在「待核對」的地方</h3>
+<ul class="todo">
+  <li><b>圖 1.42（p.36）</b>：一處標示寫「臀中肌 Gluteus minimus」，中英文對不上。p.315 確認書上用「臀小肌」稱呼 Gluteus minimus，但那張圖畫的是哪一條，照片上看不出來。</li>
+  <li><b>臀大肌起端</b>（p.315）：第一個字有反光，依字形判讀為「尾椎」。</li>
+  <li><b>胸小肌神經</b>（p.92）：括號裡第一個數字有點模糊。</li>
+  <li><b>棘肌、最長肌、髂肋肌</b>：書上這三個分枝只列起止點，作用沿用「豎脊肌群」那一框。</li>
+</ul>
+<h3>3D 模型沒有的肌肉</h3>
+<ul class="todo">
+  <li><b>轉肌</b>、<b>頭半棘肌</b>、<b>腰小肌</b>：全身模型裡沒有，所以在協同肌清單上會標「模型沒有」，點了不會亮起。</li>
+</ul>
+</section>
+
+</main>
+
+<script>
+{
+let THREE,OrbitControls,GLTFLoader,RED,BLUE,WHITE,san;
+const CDN="https://cdn.jsdelivr.net/npm/three@0.170.0";
+/* 背部與髖部：肌肉卡（書上 A／O／I／N）與協同肌。z = 全身模型裡的名稱（小寫、底線換空白）比對規則 */
+const MB=[
+{id:'erector',n:'豎脊肌群',en:'Erector spinae group',layer:'背部・中層',z:'iliocostalis|longissimus|^spinalis',src:'p.196–197（IMG_3720）',
+ A:['單邊：側屈脊柱到同一側','雙邊：伸展脊柱'],O:'附著在薦椎後側面、髂嵴、腰椎棘突和最後兩節胸椎的總腱（胸腰筋膜）',I:'後肋骨、胸椎與頸椎的棘突與橫突，以及顳骨的乳突上之不同附著點',N:'脊神經'},
+{id:'spinalis',n:'棘肌',en:'Spinalis',layer:'背部・豎脊肌群分枝（最靠近脊椎）',z:'^spinalis',src:'p.197（IMG_3720）',
+ A:['（同豎脊肌群）單邊：側屈脊柱到同一側；雙邊：伸展脊柱'],O:'上腰椎及下胸椎的棘突（胸棘肌）；項韌帶、第七頸椎棘突（頸棘肌）',I:'上胸椎的棘突（胸棘肌）；除了第一頸椎之外的頸椎棘突（頸棘肌）',N:'脊神經（同豎脊肌群）'},
+{id:'longissimus',n:'最長肌',en:'Longissimus',layer:'背部・豎脊肌群分枝（中間）',z:'longissimus',src:'p.198',
+ A:['（同豎脊肌群）單邊：側屈脊柱到同一側；雙邊：伸展脊柱'],O:'總腱（胸最長肌）；上五節胸椎橫突（頸最長肌和頭最長肌）',I:'下方九根肋骨與胸椎橫突（胸最長肌）；頸椎橫突（頸最長肌）；顳骨乳突（頭最長肌）',N:'脊神經（同豎脊肌群）'},
+{id:'iliocostalis',n:'髂肋肌',en:'Iliocostalis',layer:'背部・豎脊肌群分枝（最外側）',z:'iliocostalis',src:'p.198',
+ A:['（同豎脊肌群）單邊：側屈脊柱到同一側；雙邊：伸展脊柱'],O:'總腱（腰髂肋肌）；第一到第十二肋骨後側面（胸髂肋肌和頸髂肋肌）',I:'第一到第三腰椎橫突，以及第六到第十二肋骨後側面（腰髂肋肌）；第一到第六肋骨後側面（胸髂肋肌）；下頸椎橫突（頸髂肋肌）',N:'脊神經（同豎脊肌群）'},
+{id:'multifidus',n:'多裂肌與轉肌',en:'Multifidi & rotatores',layer:'背部・深層（橫突棘肌群）',z:'multifidus',src:'p.200',zNote:'模型裡只有多裂肌，沒有轉肌。',
+ A:['單邊：旋轉脊柱到對側','雙邊：伸展脊柱'],O:'多裂肌：薦椎和腰椎到頸椎的橫突；轉肌：腰椎到頸椎的橫突',I:'腰椎到第二頸椎的棘突（多裂肌跨越二到四個脊椎；轉肌跨越一到兩個脊椎）',N:'脊神經'},
+{id:'semicap',n:'頭半棘肌',en:'Semispinalis capitis',layer:'背部・深層（橫突棘肌群，頸後）',z:'',src:'p.201',zNote:'模型裡沒有頭半棘肌（只有頸、胸段的半棘肌），所以無法在 3D 上亮起。',
+ A:['伸展脊柱與頭部'],O:'第四頸椎到第五胸椎的橫突',I:'介於枕部上、下項線之間',N:'頸神經'},
+{id:'splenius',n:'頭夾肌與頸夾肌',en:'Splenius capitis & cervicis',layer:'頸背・斜方肌之下',z:'splenius',src:'p.203',
+ A:['單邊：轉動頭部與頸部到同側、側屈頭頸','雙邊：伸展頭頸'],O:'頭夾肌：項韌帶的下半部以及第七頸椎到第四胸椎的棘突；頸夾肌：第三胸椎到第六胸椎的棘突',I:'頭夾肌：乳突和上項線的外側部分；頸夾肌：第一頸椎到第三頸椎的橫突',N:'頸神經'},
+{id:'suboccipital',n:'枕下肌群',en:'Suboccipitals',layer:'頸後・最深層',z:'rectus posterior|obliquus superior capitis|obliquus inferior capitis',src:'p.205',
+ A:['頭後大直肌、頭後小直肌、頭上斜肌：向後搖擺和傾斜頭部以伸展','頭後大直肌、頭下斜肌：轉動頭部到同一側','頭上斜肌：頭部側屈到同一側'],
+ O:'頭後大直肌：樞椎（第二頸椎）棘突；頭後小直肌：寰椎（第一頸椎）後弓結節；頭上斜肌：寰椎橫突；頭下斜肌：樞椎棘突',I:'頭後大直肌、頭後小直肌：枕骨下項線；頭上斜肌：枕骨兩條項線之間；頭下斜肌：寰椎橫突',N:'枕下神經'},
+{id:'ql',n:'腰方肌',en:'Quadratus lumborum',layer:'下背・深層',z:'quadratus lumborum',src:'p.207',
+ A:['單邊：外側傾斜（上提）骨盆、側屈脊柱到同側、協助伸展脊柱','雙邊：在用力深呼吸時保持最後一根肋骨的穩定'],O:'髂嵴後側',I:'最後一根肋骨和第一到第四腰椎的橫突',N:'腰神經叢（第十二胸神經和第一、二、三腰神經）'},
+{id:'rectabd',n:'腹直肌',en:'Rectus abdominis',layer:'腹部・淺層',z:'rectus abdominis',src:'p.210',
+ A:['屈曲脊柱','往後傾斜骨盆'],O:'恥骨嵴、恥骨聯合',I:'第五、六、七肋骨的軟骨以及劍突',N:'第五、六胸神經、第七到第十一胸神經、第十二胸神經的腹枝'},
+{id:'extobl',n:'腹外斜肌',en:'External oblique',layer:'腹部・淺層',z:'external abdominal oblique',src:'p.210',
+ A:['單邊：側屈脊柱到同一側、旋轉脊柱到對側','雙邊：屈曲脊柱、縮腹'],O:'第五到第十二肋骨的外側面',I:'髂嵴前側、腹肌腱鞘到白線',N:'（第五、六胸神經）、第七到第十一胸神經、第十二胸神經'},
+{id:'intobl',n:'腹內斜肌',en:'Internal oblique',layer:'腹部・中層',z:'internal abdominal oblique',src:'p.211',
+ A:['單邊：側屈脊柱到同一側、旋轉脊柱到同一側','雙邊：屈曲脊柱、縮腹'],O:'腹股溝韌帶外側、髂嵴和胸腰筋膜',I:'下三根肋骨內側面、腹肌腱鞘到白線',N:'髂腹下神經和髂腹股溝神經的腹枝（第七、八胸神經、第九到第十二胸神經、第一腰神經）'},
+{id:'transabd',n:'腹橫肌',en:'Transverse abdominis',layer:'腹部・最深層',z:'transversus abdominis',src:'p.211',
+ A:['縮腹'],O:'腹股溝韌帶外側、髂嵴、胸腰筋膜和下六根肋骨內側面',I:'腹肌腱鞘到白線',N:'第七到第十二胸神經、第一腰神經、髂腹下神經和髂腹股溝神經的腹枝'},
+{id:'gmax',n:'臀大肌',en:'Gluteus maximus',layer:'髖部・淺層',z:'gluteus maximus',src:'p.315（IMG_3727）',chk:'起端第一個字有反光，依字形判讀為「尾椎」',
+ A:['所有纖維：伸展髖部、外旋髖部、外展髖部','下段纖維：內收髖部'],O:'尾椎、薦椎緣、後髂嵴、薦粗隆韌帶和薦髂韌帶',I:'髂脛束（上段纖維）以及臀肌粗隆（下段纖維）',N:'下臀神經（第五腰神經和第一、二薦神經）'},
+{id:'gmed',n:'臀中肌',en:'Gluteus medius',layer:'髖部・外側淺層（後側在臀大肌下）',z:'gluteus medius',src:'p.315（IMG_3727）',
+ A:['所有纖維：外展髖部','前面纖維：屈曲髖部、內旋髖部','後面纖維：伸展髖部、外旋髖部'],O:'髂嵴下方、臀線後側與前側之間的髂骨臀肌面',I:'大轉子外側部分',N:'上臀神經（第四、五腰神經和第一薦神經）'},
+{id:'gmin',n:'臀小肌',en:'Gluteus minimus',layer:'髖部・深層（臀中肌底下）',z:'gluteus minimus',src:'p.316（IMG_3728）',
+ A:['外展髖部','內旋髖部','屈曲髖部'],O:'前臀肌線前與下臀肌線之間的髂骨臀肌面',I:'大轉子前側部分',N:'上臀神經（第四、五腰神經和第一薦神經）'},
+{id:'piri',n:'梨狀肌',en:'Piriformis',layer:'髖部・深層（六深肌）',z:'piriformis',src:'p.328（IMG_3731）',
+ A:['外旋髖部','髖部屈曲時外展髖部'],O:'薦椎前側面',I:'大轉子上部',N:'薦叢神經（第五腰神經和第一、二薦神經）'},
+{id:'qfem',n:'股方肌',en:'Quadratus femoris',layer:'髖部・深層（六深肌）',z:'quadratus femoris',src:'p.328',
+ A:['外旋髖部'],O:'坐骨粗隆外側緣',I:'大、小轉子之間的轉子間嵴',N:'薦叢神經（第四、五腰神經和第一、〔二〕薦神經）'},
+{id:'obtint',n:'閉孔內肌',en:'Obturator internus',layer:'髖部・深層（六深肌）',z:'obturator internus',src:'p.328',
+ A:['外旋髖部'],O:'閉孔膜和閉孔的下側面',I:'大轉子的內側面',N:'薦叢神經（第五腰神經和第一、二薦神經）'},
+{id:'obtext',n:'閉孔外肌',en:'Obturator externus',layer:'髖部・深層（六深肌）',z:'obturator externus',src:'p.329（IMG_3733）',
+ A:['外旋髖部'],O:'恥骨枝和坐骨枝、閉孔膜',I:'股骨轉子窩',N:'閉孔神經（第三、四腰神經）'},
+{id:'gemsup',n:'上孖肌',en:'Gemellus superior',layer:'髖部・深層（六深肌）',z:'superior gemellus',src:'p.329',
+ A:['外旋髖部'],O:'坐骨棘',I:'大轉子內側面',N:'薦叢神經（第五腰神經和第一、二薦神經）'},
+{id:'geminf',n:'下孖肌',en:'Gemellus inferior',layer:'髖部・深層（六深肌）',z:'inferior gemellus',src:'p.329',
+ A:['外旋髖部'],O:'坐骨粗隆',I:'大轉子內側面',N:'薦叢神經（第四、五腰神經和第一、〔二〕薦神經）'},
+{id:'psoas',n:'腰大肌',en:'Psoas major',layer:'腹部深處・髂腰肌',z:'psoas',src:'p.332（IMG_3736）',
+ A:['起點固定：屈曲髖部、可能外旋髖部','止點固定：朝大腿屈曲軀幹、前傾骨盆','單邊：協助側屈腰椎'],O:'腰椎椎體和腰椎橫突',I:'小轉子',N:'腰叢神經（第一、二、三、四腰神經）'},
+{id:'iliacus',n:'髂肌',en:'Iliacus',layer:'骨盆內・髂腰肌',z:'iliacus',src:'p.332',
+ A:['起點固定：屈曲髖部、可能外旋髖部','止點固定：朝著大腿屈曲軀幹、前傾骨盆'],O:'髂窩',I:'小轉子',N:'股神經（第〔一〕、二、三、四腰神經）'},
+{id:'addmag',n:'內收大肌',en:'Adductor magnus',layer:'大腿內側・最深',z:'adductor magnus',src:'p.319–320（IMG_3740、IMG_3763）',
+ A:['（內收肌群）內收髖部、內旋髖部、協助屈曲髖部','後側纖維：伸展髖部'],O:'恥骨下枝、坐骨枝和坐骨粗隆',I:'粗線內唇以及內收結節',N:'閉孔神經（第二、三、四腰神經）以及坐骨神經（第四、五腰神經和第一薦神經）'},
+{id:'addlong',n:'內收長肌',en:'Adductor longus',layer:'大腿內側',z:'adductor longus',src:'p.319–320',
+ A:['（內收肌群）內收髖部、內旋髖部、協助屈曲髖部'],O:'恥骨結節',I:'恥骨肌線與粗線內唇',N:'閉孔神經（第二、三、四腰神經）'},
+{id:'addbrev',n:'內收短肌',en:'Adductor brevis',layer:'大腿內側',z:'adductor brevis',src:'p.319–320',
+ A:['（內收肌群）內收髖部、內旋髖部、協助屈曲髖部'],O:'恥骨下枝',I:'恥骨肌線和粗線內唇',N:'閉孔神經（第二、三、四腰神經）'},
+{id:'pectineus',n:'恥骨肌',en:'Pectineus',layer:'大腿內側・最上方',z:'pectineus',src:'p.319、321（IMG_3742）',
+ A:['（內收肌群）內收髖部、內旋髖部、協助屈曲髖部'],O:'恥骨上枝',I:'股骨恥骨肌線',N:'股神經和閉孔神經（第二、三、四腰神經）'},
+{id:'gracilis',n:'股薄肌',en:'Gracilis',layer:'大腿內側・淺層',z:'gracilis',src:'p.319、321',
+ A:['（內收肌群）內收髖部、內旋髖部','屈曲膝蓋、內旋屈曲的膝蓋'],O:'恥骨下枝',I:'在脛骨近端內側骨幹連接到鵝足肌腱',N:'閉孔神經（第二、三、四腰神經）'},
+{id:'bicfem',n:'股二頭肌',en:'Biceps femoris',layer:'大腿後側（膕旁肌群）',z:'biceps femoris',src:'p.312（20261207_150021）',
+ A:['屈曲膝蓋、屈曲的膝蓋外旋','長頭：伸展髖部','長頭：協助外旋髖部、骨盆後傾'],O:'長頭：坐骨粗隆；短頭：粗線外唇',I:'腓骨頭',N:'長頭：坐骨神經（脛分枝）（第五腰神經、第一、二、三薦神經）；短頭：坐骨神經（腓分枝）（第五腰神經、第一、二薦神經）'},
+{id:'semiten',n:'半腱肌',en:'Semitendinosus',layer:'大腿後側（膕旁肌群）',z:'semitendinosus',src:'p.312',
+ A:['屈曲膝蓋、屈曲的膝蓋內旋','伸展髖部','協助內旋髖部、骨盆後傾'],O:'坐骨粗隆',I:'脛骨近端、內側骨幹的鵝足肌腱',N:'坐骨神經（脛分枝）（第四、五腰神經和第一、二薦神經）'},
+{id:'semimem',n:'半膜肌',en:'Semimembranosus',layer:'大腿後側（膕旁肌群，較深）',z:'semimembranosus',src:'p.312',
+ A:['屈曲膝蓋、內旋屈曲的膝蓋','伸展髖部','協助內旋髖部、骨盆後傾'],O:'坐骨粗隆',I:'脛骨內髁後側',N:'坐骨神經（脛分枝）（第四、五腰神經和第一、二薦神經）'},
+{id:'quads',n:'股四頭肌群',en:'Quadriceps femoris',layer:'大腿前側',z:'rectus femoris|vastus',src:'p.306（20261207_150116）',
+ A:['所有股四頭肌群肌肉：伸展膝蓋','股直肌：屈曲髖部'],O:'股直肌：髂骨前下棘；股內側肌：粗線內唇；股外側肌：粗線外唇、臀肌粗隆以及大轉子；股中間肌：股骨前側與外側骨幹',I:'脛骨粗隆（經由髕骨和髕骨韌帶）',N:'股神經（第二、三、四腰神經）'},
+{id:'tfl',n:'闊筋膜張肌',en:'Tensor fasciae latae',layer:'大腿外側上段・淺層',z:'tensor fasciae latae',src:'p.324（20261207_150201）',
+ A:['屈曲髖部','內旋髖部','外展髖部'],O:'髂嵴、髂骨前上棘後側',I:'髂脛束',N:'上臀神經（第四、五腰神經和第一薦神經）'},
+{id:'sartorius',n:'縫匠肌',en:'Sartorius',layer:'大腿前內側・淺層',z:'sartorius',src:'p.326（20261207_150224）',
+ A:['屈曲髖部、外旋髖部、外展髖部','屈曲膝蓋、內旋屈曲的膝蓋'],O:'髂骨前上棘',I:'脛骨內側骨幹近端的鵝足肌腱',N:'股神經（第二、三、〔四〕腰神經）'}
+];
+/* 協同肌：L = [名稱, 註記, 肌肉卡 id 或 '', 模型比對規則, 側別 same|opp|both]；* = 書上註明圖中沒畫出 */
+const BMV=[
+{k:'sp_flex',j:'脊柱',n:'屈曲',a:'伸展',en:'Flexion',src:'p.194（IMG_3700）',view:'side',side:'both',L:[
+ ['腹直肌','','rectabd','rectus abdominis'],['腹外斜肌','雙邊','extobl','external abdominal oblique'],['腹內斜肌','雙邊','intobl','internal abdominal oblique'],
+ ['腰大肌','止點固定','psoas','psoas'],['髂肌','止點固定','iliacus','iliacus']]},
+{k:'sp_ext',j:'脊柱',n:'伸展',a:'屈曲',en:'Extension',src:'p.194（IMG_3700）',view:'side',side:'both',L:[
+ ['最長肌','雙邊','longissimus','longissimus'],['髂肋肌','雙邊','iliocostalis','iliocostalis'],['多裂肌','雙邊','multifidus','multifidus'],['轉肌','雙邊、*','multifidus',''],
+ ['頭半棘肌','','semicap',''],['棘肌','雙邊','spinalis','^spinalis'],['腰方肌','輔助','ql','quadratus lumborum'],['棘突間肌','*','','interspinales'],
+ ['橫突間肌','雙邊、*','','intertransversarii'],['闊背肌','輔助，當手臂固定時、*','lat','latissimus']]},
+{k:'sp_rot',j:'脊柱',n:'旋轉（向右轉）',a:'向左轉',en:'Rotation to the right',src:'p.194（IMG_3700）',view:'front',side:'R',
+ note:'書上：旋轉全部都是單邊。腹外斜肌、多裂肌、轉肌轉「到對側」，腹內斜肌轉「到同一側」。所以身體向右轉時，亮起的是左側腹外斜肌、右側腹內斜肌、左側多裂肌（依書上方向推算）。',L:[
+ ['腹外斜肌','到對側（左側）','extobl','external abdominal oblique','opp'],['腹內斜肌','到同一側（右側）','intobl','internal abdominal oblique','same'],
+ ['多裂肌','到對側（左側）','multifidus','multifidus','opp'],['轉肌','到對側','multifidus','','opp']]},
+{k:'sp_lat',j:'脊柱',n:'側屈（向右彎）',a:'向左彎',en:'Lateral flexion to the right',src:'p.195（IMG_3701）',view:'back',side:'R',
+ note:'書上：單邊肌肉往同側。所以向右彎時，亮起的是右側的肌肉。',L:[
+ ['髂肋肌','','iliocostalis','iliocostalis','same'],['腹外斜肌','','extobl','external abdominal oblique','same'],['腹內斜肌','','intobl','internal abdominal oblique','same'],
+ ['最長肌','','longissimus','longissimus','same'],['腰方肌','','ql','quadratus lumborum','same'],['腰大肌','輔助、*','psoas','psoas','same'],
+ ['橫突間肌','*','','intertransversarii','same'],['棘肌','','spinalis','^spinalis','same'],['闊背肌','輔助','lat','latissimus','same']]},
+{k:'hip_flex',j:'髖關節',n:'屈曲',a:'伸展',en:'Flexion',src:'p.302（IMG_3723）',view:'side',side:'R',L:[
+ ['腰大肌','','psoas','psoas'],['髂肌','','iliacus','iliacus'],['闊筋膜張肌','','tfl','tensor fasciae latae'],['縫匠肌','','sartorius','sartorius'],
+ ['股直肌','','quads','rectus femoris'],['臀中肌','前段纖維','gmed','gluteus medius'],['臀小肌','','gmin','gluteus minimus'],['內收長肌','輔助','addlong','adductor longus'],
+ ['恥骨肌','輔助','pectineus','pectineus'],['內收短肌','輔助','addbrev','adductor brevis'],['內收大肌','輔助','addmag','adductor magnus']]},
+{k:'hip_ext',j:'髖關節',n:'伸展',a:'屈曲',en:'Extension',src:'p.302（IMG_3723）',view:'side',side:'R',L:[
+ ['臀大肌','所有纖維','gmax','gluteus maximus'],['股二頭肌','長頭','bicfem','long head of biceps femoris'],['半腱肌','','semiten','semitendinosus'],
+ ['半膜肌','','semimem','semimembranosus'],['內收大肌','後段纖維','addmag','adductor magnus'],['臀中肌','後段纖維','gmed','gluteus medius']]},
+{k:'hip_abd',j:'髖關節',n:'外展',a:'內收',en:'Abduction',src:'p.304（IMG_3725）',view:'back',side:'R',L:[
+ ['臀大肌','所有纖維','gmax','gluteus maximus'],['臀中肌','所有纖維','gmed','gluteus medius'],['臀小肌','','gmin','gluteus minimus'],
+ ['闊筋膜張肌','','tfl','tensor fasciae latae'],['縫匠肌','','sartorius','sartorius'],['梨狀肌','髖部屈曲時、*','piri','piriformis']]},
+{k:'hip_add',j:'髖關節',n:'內收',a:'外展',en:'Adduction',src:'p.304（IMG_3725）',view:'front',side:'R',L:[
+ ['內收大肌','','addmag','adductor magnus'],['內收長肌','','addlong','adductor longus'],['內收短肌','','addbrev','adductor brevis'],
+ ['恥骨肌','','pectineus','pectineus'],['股薄肌','','gracilis','gracilis'],['臀大肌','下段纖維','gmax','gluteus maximus']]},
+{k:'hip_ir',j:'髖關節',n:'內旋',a:'外旋',en:'Medial (internal) rotation',src:'p.303（IMG_3724）',view:'front',side:'R',L:[
+ ['臀中肌','前段纖維','gmed','gluteus medius'],['臀小肌','','gmin','gluteus minimus'],['闊筋膜張肌','','tfl','tensor fasciae latae'],['內收大肌','','addmag','adductor magnus'],
+ ['內收長肌','','addlong','adductor longus'],['內收短肌','','addbrev','adductor brevis'],['恥骨肌','','pectineus','pectineus'],['股薄肌','','gracilis','gracilis'],
+ ['半腱肌','輔助','semiten','semitendinosus'],['半膜肌','輔助','semimem','semimembranosus']]},
+{k:'hip_er',j:'髖關節',n:'外旋',a:'內旋',en:'Lateral (external) rotation',src:'p.303（IMG_3724）',view:'back',side:'R',L:[
+ ['臀大肌','所有纖維','gmax','gluteus maximus'],['梨狀肌','','piri','piriformis'],['股方肌','','qfem','quadratus femoris'],['閉孔內肌','','obtint','obturator internus'],
+ ['閉孔外肌','','obtext','obturator externus'],['上孖肌','','gemsup','superior gemellus'],['下孖肌','','geminf','inferior gemellus'],['臀中肌','後段纖維','gmed','gluteus medius'],
+ ['腰大肌','','psoas','psoas'],['髂肌','','iliacus','iliacus'],['縫匠肌','','sartorius','sartorius'],['股二頭肌','輔助、長頭','bicfem','long head of biceps femoris']]}
+];
+const M=[
+{id:'trap',n:'斜方肌',en:'Trapezius',layer:'淺層',sh:['trap_u','trap_m','trap_l'],src:'IMG_3563，p.69',
+ A:['上段纖維｜雙邊：伸展頭頸','上段纖維｜單邊：往同側側屈頭頸、往反方向轉動頭頸、上提肩胛骨、上旋肩胛骨','中段纖維：內收肩胛骨、穩定肩胛骨','下段纖維：下壓肩胛骨、上旋肩胛骨'],
+ O:'枕外粗隆、枕骨上項線中段、項韌帶、第七頸椎至第十二胸椎之棘突',I:'鎖骨外側 1/3 處、肩峰、肩胛棘',N:'第十一對腦神經（副神經）的脊椎段、第二、三、四頸神經之腹側枝'},
+{id:'levator',n:'提肩胛肌',en:'Levator scapulae',layer:'深層',sh:['levator'],src:'IMG_3573',
+ A:['單邊：肩胛骨上提、肩胛骨向下旋、頭頸側屈、頭頸轉至同一邊','雙邊：伸展頭頸'],
+ O:'第一頸椎到第四頸椎之橫突',I:'肩胛骨內側緣，介於肩胛上角和肩胛棘上部之間',N:'第三、四頸神經、背肩胛神經（第四、五頸神經）'},
+{id:'rhomboid',n:'菱形肌（大、小）',en:'Rhomboid major & minor',layer:'深層',sh:['rhomboid'],src:'p.82（20261207_150251）',z:'rhomboid',
+ A:['肩胛骨內收','肩胛骨上提','肩胛骨下旋'],
+ O:'大菱形肌：第二至第五胸椎的棘突；小菱形肌：第七頸椎和第一胸椎的棘突',I:'大菱形肌：介於肩胛棘和肩胛下角之間的肩胛骨內側緣；小菱形肌：肩胛棘以上的內側緣上部',N:'肩胛背神經（第四、五頸神經）'},
+{id:'supra',n:'棘上肌',en:'Supraspinatus',layer:'深層',sh:['supra'],src:'IMG_3569',
+ A:['外展肩膀','將肱骨頭固定在關節盂中'],O:'肩胛骨的棘上窩',I:'肱骨大結節',N:'肩胛上神經（第四、五、六頸神經）'},
+{id:'infra',n:'棘下肌',en:'Infraspinatus',layer:'深層',sh:['infra'],src:'IMG_3569',
+ A:['外旋肩膀','內收肩膀','將肱骨頭固定在關節盂中'],O:'肩胛骨的棘下窩',I:'肱骨大結節',N:'肩胛上神經（〔第四〕、五、六頸神經）'},
+{id:'tminor',n:'小圓肌',en:'Teres minor',layer:'深層',sh:['tminor'],src:'IMG_3569',
+ A:['外旋肩膀','內收肩膀','將肱骨頭固定在關節盂中'],O:'肩胛骨外側緣上部 2/3 處',I:'肱骨大結節',N:'腋神經（第五、六頸神經）'},
+{id:'subscap',n:'肩胛下肌',en:'Subscapularis',layer:'深層（肩胛骨前面）',sh:['subscap'],src:'IMG_3569',
+ A:['內旋肩膀','將肱骨頭固定在關節盂中'],O:'肩胛骨肩胛下窩',I:'肱骨小結節',N:'上段與下段的肩胛下神經（第五、六、七頸神經）'},
+{id:'tmajor',n:'大圓肌',en:'Teres major',layer:'淺層／深層之間',sh:['tmajor'],src:'IMG_3565',
+ A:['伸展肩膀','內收肩膀','內旋肩膀'],O:'肩胛下角和肩胛骨外側緣下方 1/3 處',I:'肱骨小結節嵴',N:'肩胛下神經下部（第五、六、七頸神經）'},
+{id:'lat',n:'闊背肌',en:'Latissimus dorsi',layer:'淺層',sh:['lat'],src:'p.71（重拍 20261207_150342）',z:'latissimus',
+ A:['伸展肩膀','內收肩膀','內旋肩膀'],O:'肩胛下角、最後六節胸椎、最後三或四根肋骨、胸腰筋膜、後髂嵴',I:'肱骨結節間溝',N:'胸背神經（第六、七、八頸神經）'},
+{id:'delt',n:'三角肌',en:'Deltoid',layer:'淺層',sh:['delt_a','delt_m','delt_p'],src:'IMG_3561，p.67',
+ A:['所有纖維：肩膀外展','前面纖維：肩膀屈曲、內旋、水平內收','後面纖維：肩膀伸展、外旋、水平外展'],O:'鎖骨外側 1/3 處、肩峰、肩胛棘',I:'三角肌粗隆',N:'腋神經（第五、六頸神經）'},
+{id:'triceps',n:'肱三頭肌',en:'Triceps brachii',layer:'淺層',sh:['triceps_long','triceps_oth'],src:'IMG_3580',
+ A:['長頭、外側頭與內側頭：伸展手肘（肱尺關節）','長頭：伸展肩膀、內收肩膀'],O:'長頭：肩胛骨盂下結節；外側頭：肱骨後側表面近端一半處；內側頭：肱骨後側表面遠端一半處',I:'尺骨的鷹嘴突',N:'橈神經（第六、七、八頸神經和第一胸神經）'},
+{id:'serratus',n:'前鋸肌',en:'Serratus anterior',layer:'深層（腋下較淺）',sh:['serratus'],src:'IMG_3574，p.86',
+ A:['起點固定：外展肩胛骨、肩胛骨上旋、下壓肩胛骨、把肩胛骨內側緣穩貼在胸廓上','肩胛骨固定：在用力吸氣時可上提胸部'],O:'上面八根或九根肋骨的外側面',I:'肩胛骨內側緣的前側面',N:'長胸神經（第五、六、七、八頸神經）'},
+{id:'pecmin',n:'胸小肌',en:'Pectoralis minor',layer:'深層',sh:['pecmin'],src:'p.92（20261207_150304）',z:'pectoralis minor',chk:'神經那一行括號裡的第一個數字有點模糊',
+ A:['下壓肩胛骨','外展肩胛骨','肩胛骨下旋','肩胛骨固定：用力吸氣時協助上提胸部'],O:'第三、第四、第五肋骨',I:'肩胛骨喙狀突內側表面',N:'內胸神經、外胸神經溝通分枝纖維（第〔六〕、七、八頸神經、第一胸神經）'},
+{id:'pecmaj',n:'胸大肌',en:'Pectoralis major',layer:'淺層',sh:['pec_u','pec_l'],src:'IMG_3575',
+ A:['所有纖維：內收肩膀、內旋肩膀、用力吸氣時（手臂不動）協助上提胸部','上部肌肉纖維：屈曲肩膀、水平內收肩膀','下部肌肉纖維：伸展肩膀'],O:'鎖骨內半部、胸骨、第一到第六肋骨的軟骨',I:'肱骨大結節嵴',N:'上部：外胸神經（第五、六、七頸神經）；下部：外胸神經與內胸神經（第六、七、八頸神經和第一胸神經）'},
+{id:'biceps',n:'肱二頭肌',en:'Biceps brachii',layer:'淺層',sh:['biceps'],src:'IMG_3578',
+ A:['手肘屈曲（肱尺關節）','前臂旋後（橈尺關節）','肩膀屈曲'],O:'短頭：肩胛骨的喙狀突；長頭：肩胛骨的盂上結節',I:'橈骨粗隆、肱二頭肌腱膜',N:'肌皮神經（第五、六頸神經）'},
+{id:'coraco',n:'喙肱肌',en:'Coracobrachialis',layer:'深層（腋下）',sh:['coraco'],src:'IMG_3581',
+ A:['屈曲肩膀','內收肩膀'],O:'肩胛骨喙狀突',I:'肱骨中段之內側表面',N:'肌皮神經（第六、七頸神經）'}
+];
+M.push(...MB.map(m=>({...m,sh:[]})));
+const byId=Object.fromEntries(M.map(m=>[m.id,m]));
+const GH='肩膀（肩盂肱骨關節）',ST='肩胛骨（肩胛胸廓關節）';
+const JEN={[GH]:'Glenohumeral joint',[ST]:'Scapulothoracic joint'};
+const MEN={gh_flex:'Flexion',gh_ext:'Extension',gh_abd:'Abduction',gh_add:'Adduction',gh_er:'Lateral (external) rotation',gh_ir:'Medial (internal) rotation',gh_habd:'Horizontal abduction',gh_hadd:'Horizontal adduction',ss_elev:'Elevation',ss_dep:'Depression',ss_add:'Retraction (adduction)',ss_abd:'Protraction (abduction)',ss_up:'Upward rotation',ss_down:'Downward rotation'};
+const PEN={'前面纖維':'anterior fibers','後面纖維':'posterior fibers','所有纖維':'all fibers','上段纖維':'upper fibers','下段纖維':'lower fibers','中段纖維':'middle fibers','上段纖維、單邊':'upper fibers, unilateral','上段與下段纖維':'upper & lower fibers','長頭':'long head','單邊':'unilateral','起點固定':'origin fixed','大菱形肌':'Rhomboid major','小菱形肌':'Rhomboid minor'};
+const EN_SH={trap_u:'Trapezius, upper fibers',trap_m:'Trapezius, middle fibers',trap_l:'Trapezius, lower fibers',levator:'Levator scapulae',rhomboid:'Rhomboid major & minor',supra:'Supraspinatus',infra:'Infraspinatus',tminor:'Teres minor',subscap:'Subscapularis',tmajor:'Teres major',lat:'Latissimus dorsi',delt_a:'Deltoid, anterior fibers',delt_m:'Deltoid, middle fibers',delt_p:'Deltoid, posterior fibers',triceps_long:'Triceps brachii, long head',triceps_oth:'Triceps brachii, lateral & medial heads',pec_u:'Pectoralis major, clavicular head',pec_l:'Pectoralis major, sternocostal & abdominal parts',pecmin:'Pectoralis minor',serratus:'Serratus anterior',biceps:'Biceps brachii',coraco:'Coracobrachialis'};
+const EXEN={'鎖骨下肌':'Subclavius','肱肌':'Brachialis','肘肌':'Anconeus'};
+const MV=[
+{k:'gh_flex',j:GH,n:'屈曲',a:'伸展',src:'IMG_3557',L:[['delt','前面纖維',['delt_a']],['pecmaj','上段纖維',['pec_u']],['biceps','',['biceps']],['coraco','',['coraco']]]},
+{k:'gh_ext',j:GH,n:'伸展',a:'屈曲',src:'IMG_3557',L:[['delt','後面纖維',['delt_p']],['lat','',['lat']],['tmajor','',['tmajor']],['pecmaj','下段纖維',['pec_l']],['triceps','長頭',['triceps_long']]]},
+{k:'gh_abd',j:GH,n:'外展',a:'內收',src:'IMG_3558',L:[['delt','所有纖維',['delt_a','delt_m','delt_p']],['supra','',['supra']]]},
+{k:'gh_add',j:GH,n:'內收',a:'外展',src:'IMG_3558',L:[['lat','',['lat']],['tmajor','',['tmajor']],['infra','',['infra']],['tminor','',['tminor']],['pecmaj','所有纖維',['pec_u','pec_l']],['triceps','長頭',['triceps_long']],['coraco','',['coraco']]]},
+{k:'gh_er',j:GH,n:'外旋',a:'內旋',src:'IMG_3558',L:[['delt','後面纖維',['delt_p']],['infra','',['infra']],['tminor','',['tminor']]]},
+{k:'gh_ir',j:GH,n:'內旋',a:'外旋',src:'IMG_3559',L:[['delt','前面纖維',['delt_a']],['lat','',['lat']],['tmajor','',['tmajor']],['subscap','',['subscap']],['pecmaj','所有纖維',['pec_u','pec_l']]]},
+{k:'gh_habd',j:GH,n:'水平外展',a:'水平內收',src:'IMG_3557',L:[['delt','後面纖維',['delt_p']]]},
+{k:'gh_hadd',j:GH,n:'水平內收',a:'水平外展',src:'IMG_3557',L:[['delt','前面纖維',['delt_a']],['pecmaj','上段纖維',['pec_u']]]},
+{k:'ss_elev',j:ST,n:'上提',a:'下壓',src:'IMG_3559',L:[['trap','上段纖維、單邊',['trap_u']],['rhomboid','大菱形肌',['rhomboid']],['rhomboid','小菱形肌',['rhomboid']],['levator','單邊',['levator']]]},
+{k:'ss_dep',j:ST,n:'下壓',a:'上提',src:'IMG_3559',L:[['trap','下段纖維',['trap_l']],['serratus','起點固定',['serratus']],['pecmin','',['pecmin']]]},
+{k:'ss_add',j:ST,n:'內收',a:'外展',src:'IMG_3560',L:[['trap','中段纖維',['trap_m']],['rhomboid','大菱形肌',['rhomboid']],['rhomboid','小菱形肌',['rhomboid']]]},
+{k:'ss_abd',j:ST,n:'外展',a:'內收',src:'IMG_3560',L:[['serratus','起點固定',['serratus']],['pecmin','',['pecmin']]]},
+{k:'ss_up',j:ST,n:'上旋',a:'下旋',src:'IMG_3560',L:[['trap','上段與下段纖維',['trap_u','trap_l']],['serratus','起點固定',['serratus']]]},
+{k:'ss_down',j:ST,n:'下旋',a:'上旋',src:'p.66（重拍 20261207_150457）',L:[['rhomboid','大菱形肌',['rhomboid']],['rhomboid','小菱形肌',['rhomboid']],['levator','',['levator']],['pecmin','',['pecmin']]]}
+];
+const byK=Object.fromEntries(MV.map(v=>[v.k,v]));
+const SJ=j=>j===GH?'肩膀':'肩胛骨';
+const lbl=x=>x[0]==='rhomboid'?x[1]:byId[x[0]].n+(x[1]?'（'+x[1]+'）':'');
+
+/* 3D：形狀 id → 模型裡的物件名稱（右側；左側由鏡像產生） */
+const SHAPE={
+trap_u:['Descending part of Trapezius muscle.r'],trap_m:['Transverse part of trapezius muscle.r'],trap_l:['Ascending part of Trapezius muscle.r'],
+levator:['Levator scapulae.r'],rhomboid:['Rhomboid major muscle.r','Rhomboid minor muscle.r'],
+supra:['Supraspinatus muscle.r'],infra:['Infraspinatus muscle.r'],tminor:['Teres minor muscle.r'],subscap:['Subscapularis muscle.r'],tmajor:['Teres major muscle.r'],
+lat:['Latissimus dorsi.r'],delt_a:['Clavicular part of deltoid muscle.r'],delt_m:['Acromial part of deltoid muscle.r'],delt_p:['Spinal part of deltoid muscle.r'],
+triceps_long:['Long head of triceps brachii.r'],triceps_oth:['Lateral head of triceps brachii.r','Medial head of triceps brachii.r','Common tendon of triceps brachii.r'],
+pec_u:['Clavicular head of pectoralis major muscle.r'],pec_l:['Sternocostal head of pectoralis major muscle.r','Abdominal head of pectoralis major muscle.r'],
+pecmin:['Pectoralis minor muscle.r'],serratus:['Serratus anterior muscle.r'],
+biceps:['Long head of biceps brachii.r','Short head of biceps brachii.r','Common tendon of biceps brachii.r','Bicipital aponeurosis.r'],coraco:['Coracobrachialis muscle.r']};
+const NAME={trap_u:'斜方肌上段',trap_m:'斜方肌中段',trap_l:'斜方肌下段',levator:'提肩胛肌',rhomboid:'菱形肌',supra:'棘上肌',infra:'棘下肌',tminor:'小圓肌',subscap:'肩胛下肌',tmajor:'大圓肌',lat:'闊背肌',delt_a:'三角肌前面纖維',delt_m:'三角肌中間纖維',delt_p:'三角肌後面纖維',triceps_long:'肱三頭肌長頭',triceps_oth:'肱三頭肌（外側頭、內側頭）',pec_u:'胸大肌上部（鎖骨頭）',pec_l:'胸大肌下部（胸肋頭、腹部）',pecmin:'胸小肌',serratus:'前鋸肌',biceps:'肱二頭肌',coraco:'喙肱肌'};
+const EXTRA={'Subclavius muscle.r':'鎖骨下肌','Brachialis muscle.r':'肱肌','Anconeus muscle.r':'肘肌'};
+const WHOLE={'Trapezius muscle.r':['trap_u','trap_m','trap_l'],'Pectoralis major.r':['pec_u','pec_l'],'Deltoid muscle.r':['delt_a','delt_m','delt_p']};
+const SUP=new Set(['trap_u','trap_m','trap_l','lat','delt_a','delt_m','delt_p','pec_u','pec_l']);
+const owner={};M.forEach(m=>m.sh.forEach(s=>owner[s]=m.id));
+const shapeOf={},extraOf={},wholeOf={};
+function buildMaps(){san=n=>THREE.PropertyBinding.sanitizeNodeName(n.replace(/\.r$/,' R'));Object.entries(SHAPE).forEach(([k,v])=>v.forEach(n=>shapeOf[san(n)]=k));Object.entries(EXTRA).forEach(([n,z])=>extraOf[san(n)]=z);Object.entries(WHOLE).forEach(([n,z])=>wholeOf[san(n)]=z)}
+const CAM={back:[0,1.28,-1.25],front:[0,1.28,1.25],side:[-1.25,1.28,0.05]};
+let view='back',layer='sup',hl=[],hl2=[],selM=null,boneHL=[],jointMode=false;
+const JBONE=j=>j===GH?['Humerus_R']:['Scapula_R'];
+const lnote=document.getElementById('layerNote'),stage=document.getElementById('stage'),glmsg=document.getElementById('glmsg'),tapname=document.getElementById('tapname');
+let renderer,scene,camera,controls,meshes=[],ready=false;
+function render(){if(renderer)renderer.render(scene,camera)}
+/* 動作動畫：骨頭沿關節轉動，肌肉不變形 */
+const RIGN={sc:['Clavicle.r'],scap:['Scapula.r','Supraspinatus muscle.r','Infraspinatus muscle.r','Teres minor muscle.r','Subscapularis muscle.r','Teres major muscle.r','Deltoid muscle.r','Clavicular part of deltoid muscle.r','Acromial part of deltoid muscle.r','Spinal part of deltoid muscle.r'],
+ gh:['Humerus.r','Long head of biceps brachii.r','Short head of biceps brachii.r','Common tendon of biceps brachii.r','Coracobrachialis muscle.r','Brachialis muscle.r','Long head of triceps brachii.r','Lateral head of triceps brachii.r','Medial head of triceps brachii.r','Common tendon of triceps brachii.r'],
+ el:['Radius.r','Ulna.r','Anconeus muscle.r','Bicipital aponeurosis.r']};
+const ANIM={gh_flex:{gh:{x:[0,-150,-150,0,0]}},gh_ext:{gh:{x:[0,50,50,0,0]}},gh_abd:{gh:{z:[0,-100,-100,0,0]}},gh_add:{gh:{z:[0,-70,15,-70,0]}},
+ gh_er:{el:{x:[0,-90,-90,-90,0]},gh:{ya:[0,0,-60,0,0]}},gh_ir:{el:{x:[0,-90,-90,-90,0]},gh:{ya:[0,0,70,0,0]}},
+ gh_habd:{gh:{x:[0,-90,-90,-90,0],yh:[0,0,-80,0,0]}},gh_hadd:{gh:{x:[0,-90,-90,-90,0],yh:[0,-70,25,-70,0]}},
+ ss_elev:{sc:{z:[0,-15,-15,0,0]}},ss_dep:{sc:{z:[0,8,8,0,0]}},ss_add:{sc:{y:[0,-18,-18,0,0]}},ss_abd:{sc:{y:[0,18,18,0,0]}},
+ ss_up:{scap:{z:[0,-30,-30,0,0]}},ss_down:{scap:{z:[0,15,15,0,0]}}};
+let rig=null,animMode=false,animRaf=0;
+function buildRig(){
+ const v=new THREE.Vector3();
+ const pts=(name)=>{const out=[];for(const o of meshes){if(o.userData.full!==san(name)||o.userData.left)continue;o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position;for(let i=0;i<p.count;i+=2){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);out.push(v.clone())}}return out};
+ const avg=a=>a.reduce((s,p)=>s.add(p),new THREE.Vector3()).divideScalar(Math.max(1,a.length));
+ const H=pts('Humerus.r'),C=pts('Clavicle.r'),S=pts('Scapula.r');if(!H.length||!C.length||!S.length)return;
+ const hy=Math.max(...H.map(p=>p.y)),ly=Math.min(...H.map(p=>p.y)),cx=Math.max(...C.map(p=>p.x));
+ const P={sc:avg(C.filter(p=>p.x>cx-.02)),scap:avg(S),gh:avg(H.filter(p=>p.y>hy-.045)),el:avg(H.filter(p=>p.y<ly+.03))};
+ rig={};
+ for(const left of [false,true]){const piv={};
+  for(const k of ['sc','scap','gh','el']){const o=new THREE.Object3D();o.position.copy(P[k]);if(left)o.position.x*=-1;scene.add(o);o.updateMatrixWorld(true);piv[k]=o}
+  piv.sc.attach(piv.scap);piv.scap.attach(piv.gh);piv.gh.attach(piv.el);
+  for(const k of ['sc','scap','gh','el']){const names=new Set(RIGN[k].map(san));for(const o of meshes){if(names.has(o.userData.full)&&!!o.userData.left===left)piv[k].attach(o)}}
+  rig[left?'L':'R']=piv}}
+let AX=null;
+function poseAt(k,t){if(!AX)AX={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};const a=ANIM[k];const seg=Math.min(3,Math.floor(t*4)),f0=t*4-seg,f=f0*f0*(3-2*f0);
+ const val=arr=>arr?(arr[seg]+(arr[seg+1]-arr[seg])*f)*Math.PI/180:0;
+ const q=(ax,deg)=>new THREE.Quaternion().setFromAxisAngle(AX[ax],deg);
+ const out={};for(const part of ['sc','scap','gh','el']){const d=a[part]||{};
+  out[part]=part==='gh'?q('y',val(d.yh)).multiply(q('x',val(d.x))).multiply(q('z',val(d.z))).multiply(q('y',val(d.ya))):q('x',val(d.x)).multiply(q('y',val(d.y))).multiply(q('z',val(d.z)))}
+ return out}
+function applyPose(p){for(const side of ['R','L']){const piv=rig[side];for(const k in p){const q=p[k].clone();if(side==='L'){q.y*=-1;q.z*=-1}piv[k].quaternion.copy(q)}}}
+function stopAnim(){cancelAnimationFrame(animRaf);animMode=false;if(rig){const I={sc:new THREE.Quaternion(),scap:new THREE.Quaternion(),gh:new THREE.Quaternion(),el:new THREE.Quaternion()};applyPose(I)}}
+function play(k){if(!rig||!ANIM[k])return;cancelAnimationFrame(animRaf);animMode=true;draw();const t0=performance.now(),D=4200;
+ const step=now=>{const t=Math.min(1,(now-t0)/D);applyPose(poseAt(k,t));render();if(t<1)animRaf=requestAnimationFrame(step);else{animMode=false;draw()}};animRaf=requestAnimationFrame(step)}
+
+function init(){
+ try{renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true,alpha:true})}catch(e){glmsg.textContent='這台裝置的瀏覽器無法顯示 3D（WebGL 無法啟用）。';return}
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(32,1,0.05,20);
+ scene.add(new THREE.HemisphereLight(0xfff4ee,0x40302c,1.25));
+ const k=new THREE.DirectionalLight(0xffffff,1.9);k.position.set(1.2,2.6,-1.6);scene.add(k);
+ const f=new THREE.DirectionalLight(0xffffff,1.3);f.position.set(-1.0,2.0,1.8);scene.add(f);
+ const r=new THREE.DirectionalLight(0xffe8e0,.6);r.position.set(-2,1,-.5);scene.add(r);
+ controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.2,0);controls.enablePan=false;controls.minDistance=.45;controls.maxDistance=2.6;controls.addEventListener('change',render);
+ camera.position.set(...CAM.back);controls.update();
+ new ResizeObserver(resize).observe(stage);resize();
+ const loader=new GLTFLoader();
+ glmsg.textContent='載入 3D 模型中…';
+ const t0=Date.now();const slow=setInterval(()=>{if(ready){clearInterval(slow);return}const sec=Math.round((Date.now()-t0)/1000);if(sec>=20)glmsg.dataset.sec=sec;if(!/失敗/.test(glmsg.textContent))glmsg.textContent=glmsg.textContent.replace(/（已等 \d+ 秒）$/,'')+`（已等 ${sec} 秒）`},5000);
+ const fail=err=>{glmsg.textContent='3D 模型載入失敗：'+(err&&err.message||err)+'。請重新整理頁面再試一次。';console.error(err)};
+ fetchGLB().then(buf=>loader.parse(buf,'./models/',g=>{
+  const root=g.scene;const add=[];
+  root.traverse(o=>{if(!o.isMesh)return;o.material=o.material.clone();const full=nodeName(o);setup(o,full);if(/_R$/.test(full))add.push(o)});
+  for(const o of add){const c=o.clone();c.material=o.material.clone();c.userData={...o.userData,left:true};c.position.x*=-1;c.scale.x*=-1;c.updateMatrix();o.parent.add(c);setup(c,c.userData.full)}
+  scene.add(root);buildRig();ready=true;glmsg.textContent='';draw();
+ },fail)).catch(fail);
+ let down=null;renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+ renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||!ready)return;pick(e)});
+}
+async function fetchGLB(){
+ const res=await fetch('./models/shoulder.gltf.json');if(!res.ok)throw new Error('檔案回應 '+res.status);
+ const rd=res.body.getReader();const parts=[];let got=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;glmsg.textContent=`下載 3D 模型中… ${(got/1e6).toFixed(1)} / 6.0 MB`}
+ glmsg.textContent='整理 3D 模型中…';
+ const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
+ const json=JSON.parse(new TextDecoder().decode(all));
+ const b64=json.buffers[0].uri.slice(json.buffers[0].uri.indexOf(',')+1);const str=atob(b64);const bin=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bin[i]=str.charCodeAt(i);
+ delete json.buffers[0].uri;json.buffers[0].byteLength=bin.length;
+ let js=new TextEncoder().encode(JSON.stringify(json));const jl=Math.ceil(js.length/4)*4,bl=Math.ceil(bin.length/4)*4;
+ const glb=new Uint8Array(12+8+jl+8+bl);const dv=new DataView(glb.buffer);
+ dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,glb.length,true);
+ dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);glb.fill(0x20,20,20+jl);glb.set(js,20);
+ dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);glb.set(bin,28+jl);
+ return glb.buffer}
+function nodeName(o){const nm=o.name||'';if(/_R$/.test(nm))return nm;
+ const p=o.parent&&o.parent.name||'';if(/_R$/.test(p))return p;return nm.replace(/_\d+$/,'')}
+function setup(o,full){o.userData.full=full;o.userData.shape=shapeOf[full]||null;o.userData.extra=extraOf[full]||null;o.userData.whole=wholeOf[full]||null;
+ o.userData.overlay=!!o.userData.overlay||/^Overlays/.test(o.material.name||'');
+ if(o.userData.overlay&&!o.material.isMeshBasicMaterial){o.material=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}
+ o.userData.muscle=!!(o.userData.shape||o.userData.extra||o.userData.whole);
+ const m=o.material;o.userData.base={color:m.color.clone(),emissive:m.emissive?m.emissive.clone():new THREE.Color(0),ei:m.emissiveIntensity??1,op:m.opacity,tr:m.transparent};meshes.push(o)}
+function resize(){document.documentElement.style.setProperty('--navh',document.getElementById('tabs').offsetHeight+'px');if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight,rw=(document.querySelector('.rail')?.offsetWidth||0)+8;renderer.setSize(w,h,false);camera.aspect=w/h;camera.setViewOffset(w,h,rw/2,0,w,h);camera.zoom=Math.max(.62,Math.min(1,((w-rw)/h)/.8));camera.updateProjectionMatrix();render()}
+function visible(s){return !(layer==='deep'&&SUP.has(s))}
+function draw(){
+ if(!ready){syncLayer();return}
+ const any=hl.length||hl2.length;const selSh=selM?new Set(byId[selM].sh):null;
+ for(const o of meshes){const m=o.material,b=o.userData.base,u=o.userData,s=u.shape;
+  if(u.overlay){const on=hl.includes(s),on2=hl2.includes(s),sel=selSh&&selSh.has(s);
+   o.visible=!!(visible(s)&&(on||on2||sel));m.color.set(on?'#ff2410':on2?'#2d6dff':'#ffd84a');m.opacity=jointMode?.3:(on||on2?.62:.45);continue}
+  m.color.copy(b.color);if(m.emissive)m.emissive.copy(b.emissive);m.emissiveIntensity=b.ei;m.opacity=b.op;m.transparent=b.tr;m.depthWrite=true;m.depthTest=true;o.renderOrder=0;
+  const parts=u.whole||(s?[s]:[]);
+  o.visible=!(parts.length&&!parts.some(visible));
+  if(!u.muscle){if(boneHL.includes(u.full)&&m.emissive){m.color.set('#ffd23a');m.emissive.set('#ffb000');m.emissiveIntensity=.85;if(!(view==='side'&&u.left)){m.depthTest=false;m.transparent=true;m.opacity=.92;o.renderOrder=10}}m.needsUpdate=true;continue}
+  const on=!!s&&hl.includes(s),on2=!!s&&hl2.includes(s),sel=!!(s&&selSh&&selSh.has(s)),partOn=u.whole&&u.whole.some(x=>hl.includes(x)||hl2.includes(x));
+  if(on||on2){m.emissive.copy(on?RED:BLUE);m.emissiveIntensity=on?.55:.6;if(on2)m.color.lerp(BLUE,.55);if(jointMode){m.transparent=true;m.opacity=.38;m.depthWrite=false}}
+  else if(jointMode&&partOn){m.transparent=true;m.opacity=.38;m.depthWrite=false}
+  else if(any&&!partOn){m.transparent=true;m.opacity=.14;m.depthWrite=false}
+  if(animMode){m.transparent=true;m.depthWrite=false;m.opacity=(on||on2||partOn)?.5:.12}
+  if(sel){m.emissive.lerp(WHITE,.35);m.emissiveIntensity=Math.max(m.emissiveIntensity,.45)}
+  m.needsUpdate=true}
+ const need=[...hl,...hl2].filter(s=>!visible(s));
+ lnote.innerHTML=need.length?`被隱藏的淺層肌肉：${[...new Set(need.map(k=>NAME[k]))].join('、')} <button class="chip" id="swapL">顯示全部</button>`:'';
+ syncLayer();render()}
+function pick(e){const r=renderer.domElement.getBoundingClientRect();const p=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ const ray=new THREE.Raycaster();ray.setFromCamera(p,camera);
+ const cand=meshes.filter(o=>{const u=o.userData;if(u.overlay)return visible(u.shape)&&!(hl.length+hl2.length&&!hl.includes(u.shape)&&!hl2.includes(u.shape)&&!(u.whole));if(!o.visible||!u.muscle||u.whole)return false;return !(o.material.transparent&&o.material.opacity<.5)});
+ const hits=ray.intersectObjects(cand,false);
+ if(!hits.length){tapname.textContent='';return}
+ const u=hits[0].object.userData;if(u.extra){tapname.textContent=`${u.extra} ${EXEN[u.extra]||''}（第一版沒有書上資料）`;return}
+ tapname.textContent=(NAME[u.shape]||'')+(EN_SH[u.shape]?'  '+EN_SH[u.shape]:'');showCard(owner[u.shape],true)}
+function flyTo(v){view=v;syncView();if(ready&&boneHL.length)draw();if(!camera)return;const t=CAM[v];camera.position.set(...t);controls.target.set(0,1.2,0);controls.update();render()}
+function setLayer(l){layer=l;draw()}
+document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>setLayer(b.dataset.layer)));
+lnote.addEventListener('click',e=>{if(e.target.id==='swapL')setLayer('sup')});
+function bestLayer(list){if(!list.length)return layer;const deep=list.filter(s=>!SUP.has(s)).length,sup=list.length-deep;return deep>sup?'deep':'sup'}
+function bestView(list){const back=['trap_u','trap_m','trap_l','levator','rhomboid','supra','infra','tminor','tmajor','lat','delt_p','triceps_long','triceps_oth'],front=['pec_u','pec_l','pecmin','serratus','delt_a','biceps','coraco','subscap'];
+ const b=list.filter(s=>back.includes(s)).length,f=list.filter(s=>front.includes(s)).length;return f>b?'front':b>f?'back':view}
+
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function note(key){let v='';try{v=localStorage.getItem('anat-'+key)||''}catch(e){}return v}
+function cardHTML(m,px='g'){
+ const flag=m.miss?`<span class="tag t-chk">A／O／I／N 未拍到</span>`:m.chk?`<span class="tag t-chk">待核對</span> <span class="small">${esc(m.chk)}</span>`:`<span class="tag t-fact">書上</span>`;
+ const moves=[...MV.filter(v=>v.L.some(x=>x[0]===m.id)).map(v=>`${SJ(v.j)}${v.n}`),...BMV.filter(v=>v.L.some(x=>x[2]===m.id)).map(v=>`${v.j}${v.n.replace(/（.*）/,'')}`)];
+ return `<article class="card"><h3>${esc(m.n)}</h3><div class="en">${esc(m.en)}｜${esc(m.layer)}｜來源：${esc(m.src)}</div>${flag}
+ <dl class="aoin"><dt>A</dt><dd>${m.A.map(a=>`<div>${esc(a)}</div>`).join('')}</dd><dt>O</dt><dd>${esc(m.O)}</dd><dt>I</dt><dd>${esc(m.I)}</dd><dt>N</dt><dd>${esc(m.N)}</dd></dl>
+ ${m.zNote?`<div class="small">${esc(m.zNote)}</div>`:''}${m.z?`<button class="ob" data-body="${m.id}" style="margin-top:6px">在全身模型上看</button>`:''}
+ ${moves.length?`<div class="small">出現在協同肌清單：${esc([...new Set(moves)].join('、'))}</div>`:''}
+ <label class="small" for="${px}n-${m.id}" style="display:block;margin-top:8px">我的感覺與筆記（只存在這台裝置的瀏覽器）</label>
+ <textarea id="${px}n-${m.id}" data-note="m-${m.id}">${esc(note('m-'+m.id))}</textarea></article>`}
+function showCard(id,scroll){selM=id;const sh=byId[id].sh;
+ if(sh.length&&!sh.some(visible))layer='sup';
+ draw();const o=document.getElementById('cardOut');o.innerHTML=cardHTML(byId[id],'c');if(scroll&&innerWidth<760)o.scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* 動作選擇 */
+let curJ=GH,curK=null;
+const jc=document.getElementById('jointChips'),mc=document.getElementById('moveChips'),mo=document.getElementById('moveOut');
+function renderChips(){
+ jc.innerHTML=[GH,ST].map(j=>`<button class="rchip" data-j="${j}" aria-pressed="${j===curJ}">${j===GH?'肩盂肱關節':'肩胛骨'}<small>${JEN[j]}</small></button>`).join('');
+ mc.innerHTML=MV.filter(v=>v.j===curJ).map(v=>`<button class="rchip" data-k="${v.k}" aria-pressed="${v.k===curK}">${v.n}<small>${MEN[v.k]}</small></button>`).join('');}
+function setMove(k,k2){stopAnim();jointMode=false;curK=k;const v=byK[k];curJ=v.j;boneHL=JBONE(v.j);renderChips();
+ hl=[...new Set(v.L.flatMap(x=>x[2]))];hl2=[];
+ const list=(vv)=>`<ol class="syn">${vv.L.map(x=>`<li><button data-m="${x[0]}">${esc(x[1]&&x[0]==='rhomboid'?x[1]:byId[x[0]].n)}</button>${x[1]&&x[0]!=='rhomboid'?`<span class="small">（${esc(x[1])}）</span>`:''} <span class="small en">${esc(x[0]==='rhomboid'&&PEN[x[1]]?PEN[x[1]]:byId[x[0]].en.split(' &')[0]+(x[1]&&PEN[x[1]]&&x[0]!=='rhomboid'?', '+PEN[x[1]]:''))}</span>${x[2].length?'':'<span class="small">（模型中沒有）</span>'}</li>`).join('')}</ol>`;
+ let h=`<h3>${esc(v.j)}・${esc(v.n)}</h3><div class="en" style="color:var(--mute);margin:-4px 0 4px">${esc(JEN[v.j])} · ${esc(MEN[v.k])}</div><div class="small">拮抗動作：${esc(v.a)}（${esc(MEN[MV.find(w=>w.j===v.j&&w.n===v.a)?.k]||'')}）｜來源：${esc(v.src)}</div>${list(v)}${v.note?`<p class="small"><span class="tag t-chk">待核對</span> ${esc(v.note)}</p>`:''}`;
+ if(k2){const w=byK[k2];hl2=[...new Set(w.L.flatMap(x=>x[2]))].filter(s=>!hl.includes(s));
+  h+=`<h3 style="color:var(--blue)">對照：${esc(w.j)}・${esc(w.n)}</h3>${list(w)}<p class="small">紅色＝${esc(v.n)}，藍色＝${esc(w.n)}。</p>`;}
+ if(ANIM[k])h+=`<p><button class="btn" id="playBtn">▶ 播放動作</button></p><p class="small">動畫中骨頭會轉動；模型的肌肉不會拉長縮短，所以播放時改成半透明，看位置就好。</p>`;
+ mo.innerHTML=h;if(ready&&ANIM[k])setTimeout(()=>play(k),300);
+ const need=[...hl,...hl2];layer=bestLayer(hl.length?hl:need);flyTo(bestView(need));draw();}
+function syncView(){document.querySelectorAll('[data-view-btn]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.viewBtn===view))}
+function syncLayer(){document.querySelectorAll('[data-layer]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.layer===layer))}
+jc.addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;setJoint(b.dataset.j)});
+function setJoint(jn){stopAnim();jointMode=true;curJ=jn;curK=null;hl2=[];selM=null;boneHL=JBONE(jn);renderChips();
+ const vs=MV.filter(v=>v.j===jn);hl=[...new Set(vs.flatMap(v=>v.L.flatMap(x=>x[2])))];
+ const ms=[...new Set(vs.flatMap(v=>v.L.map(x=>x[0])))];
+ mo.innerHTML=`<h3>${esc(jn)}</h3><div class="en" style="color:var(--mute);margin:-4px 0 4px">${esc(JEN[jn])}</div><div class="small">模型上<span style="color:#c98a00;font-weight:600">黃色</span>的是${jn===GH?'肱骨':'肩胛骨'}，<span style="color:var(--red);font-weight:600">紅色</span>是所有會移動它的肌肉（依書上協同肌頁）。點上面的動作，可以只看某一個動作用到的肌肉。</div><ol class="syn">${ms.map(id=>`<li><button data-m="${id}">${esc(byId[id].n)}</button> <span class="small en">${esc(byId[id].en)}</span></li>`).join('')}</ol>`;
+ layer='sup';flyTo(jn===GH?'side':'back');draw();}
+mc.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)setMove(b.dataset.k)});
+mo.addEventListener('click',e=>{if(e.target.id==='playBtn'&&curK){play(curK);return}const b=e.target.closest('[data-m]');if(b)showCard(b.dataset.m,true)});
+document.querySelectorAll('[data-view-btn]').forEach(b=>b.addEventListener('click',()=>flyTo(b.dataset.viewBtn)));
+document.getElementById('clearBtn').addEventListener('click',()=>{stopAnim();hl=[];hl2=[];boneHL=[];jointMode=false;selM=null;curK=null;mo.innerHTML='<p class="small">在模型右邊選一個關節或動作。</p>';tapname.textContent='';document.getElementById('cardOut').innerHTML='';renderChips();draw()});
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{const [a,c]=b.dataset.goto.split(',');location.hash='map';setTimeout(()=>{resize();setMove(a,c)},0)}));
+addEventListener('hashchange',()=>setTimeout(resize,0));
+async function boot(){glmsg.textContent='載入 3D 程式庫中…';
+ try{THREE=await import(CDN+'/+esm');({OrbitControls}=await import(CDN+'/examples/jsm/controls/OrbitControls.js/+esm'));({GLTFLoader}=await import(CDN+'/examples/jsm/loaders/GLTFLoader.js/+esm'));}
+ catch(e){glmsg.textContent='3D 程式庫載入失敗：'+(e&&e.message||e);return}
+ RED=new THREE.Color('#ff2a12');BLUE=new THREE.Color('#2d6dff');WHITE=new THREE.Color('#ffffff');buildMaps();
+ try{init()}catch(e){glmsg.textContent='3D 初始化失敗：'+(e&&e.message||e)}}
+let booted=false;function bootMap(){if(!booted){booted=true;boot()}}
+
+/* 肌肉卡 */
+const mg=document.getElementById('mgrid'),mq=document.getElementById('mq');
+function renderGrid(){const q=mq.value.trim();const L=M.filter(m=>!q||[m.n,m.en,m.O,m.I,m.N,...m.A].join(' ').toLowerCase().includes(q.toLowerCase()));
+ mg.innerHTML=L.map(m=>cardHTML(m,'g')).join('')||'<p>找不到符合的肌肉。</p>';document.getElementById('mcount').textContent=`${L.length} / ${M.length} 條`}
+mq.addEventListener('input',renderGrid);
+document.addEventListener('input',e=>{const t=e.target.closest('[data-note]');if(!t)return;try{localStorage.setItem('anat-'+t.dataset.note,t.value)}catch(err){}
+ document.querySelectorAll(`[data-note="${t.dataset.note}"]`).forEach(o=>{if(o!==t)o.value=t.value})});
+document.querySelectorAll('textarea[data-note]').forEach(t=>t.value=note(t.dataset.note));
+
+/* 練習 */
+let qt='move',score=[0,0];const qc=document.getElementById('qcard');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const real=M.filter(m=>!m.miss);
+function makeQ(){
+ if(qt==='move'){const v=rnd(MV);const ins=new Set(v.L.map(x=>x[0]));const right=byId[rnd([...ins])];
+  const wrong=shuffle(M.filter(m=>!ins.has(m.id))).slice(0,3);
+  return{stem:`${v.j}的「${v.n}」（${MEN[v.k]}），下列哪一條肌肉有參與？`,opts:shuffle([right,...wrong]).map(m=>({t:m.n+'  '+m.en,ok:m===right})),why:`書上（${v.src}）：${v.L.map(lbl).join('、')}。`}}
+ if(qt==='act'){const m=rnd(M.filter(m=>MV.some(v=>v.L.some(x=>x[0]===m.id))));
+  const mine=MV.filter(v=>v.L.some(x=>x[0]===m.id));const right=rnd(mine);
+  const wrong=shuffle(MV.filter(v=>!mine.includes(v)&&!mine.some(w=>w.j===v.j&&w.n===v.n))).slice(0,3);
+  return{stem:`「${m.n}」（${m.en}）會參與下列哪一個動作？`,opts:shuffle([right,...wrong]).map(v=>({t:SJ(v.j)+'・'+v.n+'  '+MEN[v.k],ok:v===right})),why:`${m.n}出現在：${mine.map(v=>SJ(v.j)+v.n).join('、')}。`}}
+ const m=rnd(real);const f=rnd(['O','I']);const right=m[f];
+ const wrong=shuffle([...new Set(real.filter(x=>x!==m&&x[f]!==right).map(x=>x[f]))]).slice(0,3);
+ return{stem:`「${m.n}」的${f==='O'?'起端':'止端'}是？`,opts:shuffle([right,...wrong]).map(t=>({t,ok:t===right})),why:`${m.n}｜起端：${m.O}；止端：${m.I}。`}}
+function renderQ(){const q=makeQ();
+ qc.innerHTML=`<div class="score">答對 ${score[0]} / ${score[1]} 題</div><div class="stem">${esc(q.stem)}</div><div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.t)}</button>`).join('')}</div><div id="why" class="small" style="margin-top:10px"></div><button class="btn" id="next" style="margin-top:12px;display:none">下一題</button>`;
+ qc.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{if(qc.dataset.done)return;qc.dataset.done=1;const o=q.opts[+b.dataset.i];score[1]++;if(o.ok)score[0]++;
+  qc.querySelectorAll('.opt').forEach((x,i)=>{if(q.opts[i].ok)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+  qc.querySelector('#why').textContent=(o.ok?'答對了。':'再想想。')+q.why;qc.querySelector('.score').textContent=`答對 ${score[0]} / ${score[1]} 題`;const n=qc.querySelector('#next');n.style.display='inline-block';n.focus()}));
+ qc.querySelector('#next').addEventListener('click',()=>{delete qc.dataset.done;renderQ()});}
+document.querySelectorAll('[data-qt]').forEach(b=>b.addEventListener('click',()=>{qt=b.dataset.qt;document.querySelectorAll('[data-qt]').forEach(x=>x.setAttribute('aria-pressed',x===b));delete qc.dataset.done;renderQ()}));
+
+/* 分頁 */
+const VIEWS=['body','map','muscles','topics','quiz','todo'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'body';if(v==='map')setTimeout(bootMap,0);document.documentElement.style.setProperty('--navh',document.getElementById('tabs').offsetHeight+'px');
+ document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+ document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+addEventListener('hashchange',route);
+renderChips();draw();renderGrid();renderQ();route();
+// [pattern on lowercased base name, 中文, 1 = 書上用詞（照片可見）, 0 = 我的譯名待核對]
+const ZH=[
+['pectoralis major','胸大肌',1],['pectoralis minor','胸小肌',1],['deltoid','三角肌',1],['trapezius','斜方肌',1],
+['latissimus','闊背肌',1],['rhomboid major','大菱形肌',1],['rhomboid minor','小菱形肌',1],['levator scapulae','提肩胛肌',1],
+['serratus anterior','前鋸肌',1],['serratus posterior superior','後上鋸肌',1],['serratus posterior inferior','後下鋸肌',1],
+['supraspinatus','棘上肌',1],['infraspinatus','棘下肌',1],['teres major','大圓肌',1],['teres minor','小圓肌',1],['subscapular','肩胛下肌',1],
+['subclavius','鎖骨下肌',1],['coracobrachialis','喙肱肌',1],['biceps brachii','肱二頭肌',1],['triceps brachii','肱三頭肌',1],
+['brachialis','肱肌',1],['brachioradialis','肱橈肌',1],['anconeus','肘肌',1],['pronator teres|prontaor teres','旋前圓肌',1],
+['pronator quadratus','旋前方肌',1],['supinator','旋後肌',1],['extensor carpi radialis longus','橈側伸腕長肌',1],
+['extensor carpi radialis brevis','橈側伸腕短肌',1],['extensor carpi ulnaris','尺側伸腕肌',0],['flexor carpi ulnaris','尺側屈腕肌',1],
+['flexor carpi radialis','橈側屈腕肌',0],['palmaris longus','掌長肌',0],['extensor digitorum longus','伸趾長肌',1],
+['extensor digitorum brevis','伸趾短肌',1],['extensor digitorum','伸指肌',1],['extensor indicis','伸食指肌',1],
+['extensor digiti minimi','伸小指肌',0],['flexor digitorum profundus','屈指深肌',1],['flexor digitorum superficialis','屈指淺肌',0],
+['flexor digitorum longus','屈趾長肌',0],['flexor digitorum brevis','屈趾短肌',0],['pollicis|policis','拇指肌群',1],
+['dorsal interossei muscles of hand','背側骨間肌（手）',1],['interossei','骨間肌',0],['lumbrical','蚓狀肌',0],
+['digiti minimi of hand|^abductor digiti minimi$','小指肌群（手）',0],['abductor hallucis','外展拇肌',1],['hallucis','拇趾肌群',0],
+['digiti minimi of foot','小趾肌群（腳）',0],['quadratus plantae','蹠方肌',0],
+['rectus abdominis','腹直肌',1],['external abdominal oblique','腹外斜肌',1],['internal abdominal oblique','腹內斜肌',1],
+['transversus abdominis','腹橫肌',1],['pyramidalis','錐狀肌',1],['diaphragm','橫膈膜',1],['external intercostal','外肋間肌',1],['internal intercos','內肋間肌',1],['intercost','肋間肌',1],
+['transversus thoracis','胸橫肌',0],['levatores','提肋肌',0],
+['iliocostalis','髂肋肌（豎脊肌群）',1],['longissimus','最長肌（豎脊肌群）',1],['^spinalis','棘肌（豎脊肌群）',1],
+['semispinalis','半棘肌（橫突棘肌群）',1],['multifidus','多裂肌（橫突棘肌群）',1],['interspinales','棘突間肌',1],['intertransversarii','橫突間肌',1],
+['splenius capitis','頭夾肌',1],['splenius colli','頸夾肌',1],['rectus anterior capitis|rectus lateralis capitis','頭前直肌／頭外直肌',0],['rectus posterior major','頭後大直肌（枕下肌群）',1],['rectus posterior minor','頭後小直肌（枕下肌群）',1],['obliquus superior capitis','頭上斜肌（枕下肌群）',1],['obliquus inferior capitis','頭下斜肌（枕下肌群）',1],['quadratus lumborum','腰方肌',1],
+['psoas','腰大肌（髂腰肌）',1],['iliacus','髂肌（髂腰肌）',1],
+['gluteus maximus','臀大肌',1],['gluteus medius','臀中肌',1],['gluteus minimus','臀小肌',1],['piriformis','梨狀肌',1],
+['superior gemellus','上孖肌',1],['inferior gemellus','下孖肌',1],['obturator internus','閉孔內肌',1],['obturator externus','閉孔外肌',1],
+['quadratus femoris','股方肌',1],['tensor fasciae latae','闊筋膜張肌',1],['sartorius','縫匠肌',1],['rectus femoris','股直肌',1],
+['vastus lateralis','股外側肌',1],['vastus medialis','股內側肌',1],['vastus intermedius','股中間肌',1],
+['biceps femoris','股二頭肌',1],['semitendinosus','半腱肌',0],['semimembranosus','半膜肌',1],
+['adductor longus','內收長肌',1],['adductor magnus','內收大肌',1],['adductor brevis','內收短肌',1],['adductor minimus','內收小肌',0],
+['gracilis','股薄肌',1],['pectineus','恥骨肌',1],['coccygeus|iliococcygeus|pubococcygeus|puborectalis|anal sphincter','骨盆底肌群',1],
+['gastrocnemius','腓腸肌',1],['soleus','比目魚肌',1],['plantaris','蹠肌',1],['popliteus','膕肌',1],['tibialis anterior','脛骨前肌',1],
+['tibialis posterior','脛骨後肌',0],['fibularis longus','腓骨長肌',1],['fibularis brevis','腓骨短肌',1],['fibularis tertius','第三腓骨肌',0],
+['sternocleidomastoid','胸鎖乳突肌',1],['scalene anterior','前斜角肌',1],['scalenus medius','中斜角肌與後斜角肌',1],['scalenus posterior','後斜角肌',1],['platysma','頸闊肌',1],['longus capitis','頭長肌',1],['longus colli','頸長肌',1],
+['digastric','二腹肌',1],['mylohyoid|geniohyoid|stylohyoid','舌骨上肌群',1],['omohyoid','肩胛舌骨肌',1],['sternohyoid|sternothyroid|thyrohyoid','舌骨下肌群',1],
+['temporalis muscle','顳肌',1],['masseter','嚼肌',1],['pterygoid','翼肌',1],['frontalis','額肌',1],['occipitalis','枕肌',1],
+['orbicularis oculi','眼輪匝肌',1],['orbicularis oris','口輪匝肌',1],['zygomaticus','顴大肌和顴小肌',1],
+['rectus muscle|oblique muscle|levator palpebrae|tarsus','眼部肌肉',0],
+['bucinator|depressor|levator anguli|levator labii|levator nasolabialis|nasalis|procerus|risorius|mentalis|corrugator|temporoparietalis','顏面表情肌',1],
+];
+
+/* 全身 */
+const BZ=[['femur','股骨',1],['hip bone','髖骨',1],['sacrum','薦椎',1],['coccyx','尾椎',1],['humerus','肱骨',1],['scapula','肩胛骨',1],['clavicle','鎖骨',1],
+ ['radius','橈骨',1],['ulna','尺骨',1],['tibia','脛骨',1],['fibula','腓骨',1],['patella','髕骨',1],['rib','肋骨',0],['sternum|xiphoid','胸骨',1],
+ ['^c\\d|atlas|axis|cervical','頸椎',1],['^t\\d','胸椎',0],['^l\\d','腰椎',0],['vertebra','椎骨',0],['metacarpal','掌骨',1],['metatarsal','蹠骨',0],
+ ['finger of foot','趾骨',0],['phalanx','指骨',1],['calcaneus|talus|cuboid|navicular|cuneiform|sesamoid','跗骨',0],
+ ['capitate|hamate|lunate|pisiform|scaphoid|trapezium|trapezoid|triquetrum','腕骨',1],['mandible','下頜骨',1],
+ ['frontal|parietal|occipital|temporal|sphenoid|ethmoid|nasal|lacrimal|maxilla|palatine|zygomatic|vomer|concha|hyoid|malleus|incus|stapes','顱骨與顏面骨',1]];
+const bEl=id=>document.getElementById(id);
+let B=null;
+function bName(raw,kind){const side=/stern|manubrium|xiphoid/i.test(raw)?'':/\.l(\.|_|$)/.test(raw)?'左':/\.r(\.|_|$)/.test(raw)?'右':'';
+ const base=raw.replace(/\.(l|r)([._].*)?$/,'').replace(/\.\d+$/,'').replace(/-Labels$/,'').replace(/'/g,'');
+ const low=base.toLowerCase().replace(/_/g,' ');
+ const dict=kind==='bone'?BZ:ZH;const e=dict.find(([p])=>new RegExp(p).test(low));
+ const en=base.replace(/_/g,' ').replace(/\buscle\b/,'muscle').replace(/\s+muscles?$/i,'').replace(/^./,c=>c.toUpperCase());
+ return{zh:e?e[1]:(kind==='tendon'?'肌腱':''),book:e?!!e[2]:false,en,side,kind,raw:low}}
+function bCard(i){const L=M.filter(m=>m.z&&new RegExp(m.z).test(i.raw));L.sort((a,b)=>a.z.length-b.z.length);return L[0]||(i.zh&&M.find(m=>m.n===i.zh))||null}
+function bMatch(z,side){return z?B.parts.filter(o=>o.userData.kind==='muscle'&&new RegExp(z).test(o.userData.info.raw)&&(!side||o.userData.info.side===side)):[]}
+function bFetch(){return fetch('./models/body.gltf.json').then(async res=>{if(!res.ok)throw new Error('檔案回應 '+res.status);
+ const rd=res.body.getReader();const parts=[];let got=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;bEl('bmsg').textContent=`下載全身模型中… ${(got/1e6).toFixed(1)} / 5.5 MB`}
+ const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
+ const json=JSON.parse(new TextDecoder().decode(all));const u=json.buffers[0].uri;const str=atob(u.slice(u.indexOf(',')+1));
+ const bin=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bin[i]=str.charCodeAt(i);
+ delete json.buffers[0].uri;json.buffers[0].byteLength=bin.length;
+ const js=new TextEncoder().encode(JSON.stringify(json));const jl=Math.ceil(js.length/4)*4,bl=Math.ceil(bin.length/4)*4;
+ const glb=new Uint8Array(28+jl+bl);const dv=new DataView(glb.buffer);
+ dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,glb.length,true);
+ dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);glb.fill(0x20,20,20+jl);glb.set(js,20);
+ dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);glb.set(bin,28+jl);return glb.buffer})}
+async function bootBody(){if(B)return;B={};const msg=bEl('bmsg');
+ let T,OC,GL,MD;
+ try{msg.textContent='載入 3D 程式庫中…';T=await import(CDN+'/+esm');({OrbitControls:OC}=await import(CDN+'/examples/jsm/controls/OrbitControls.js/+esm'));
+  ({GLTFLoader:GL}=await import(CDN+'/examples/jsm/loaders/GLTFLoader.js/+esm'));({MeshoptDecoder:MD}=await import(CDN+'/examples/jsm/libs/meshopt_decoder.module.js/+esm'));}
+ catch(e){msg.textContent='3D 程式庫載入失敗：'+(e&&e.message||e);B=null;return}
+ const st=bEl('bstage');const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));st.prepend(R.domElement);
+ const S=new T.Scene();const C=new T.PerspectiveCamera(30,1,0.05,20);
+ S.add(new T.HemisphereLight(0xffffff,0x6f625c,1.25));const dl=new T.DirectionalLight(0xffffff,1.9);dl.position.set(1.2,2,3);C.add(dl);const rim=new T.DirectionalLight(0xffe8dc,.9);rim.position.set(-2,1.5,-3);C.add(rim);S.add(C);
+ const ctl=new OC(C,R.domElement);ctl.enableDamping=true;ctl.target.set(0,0.95,0);ctl.minDistance=0.3;ctl.maxDistance=6;
+ Object.assign(B,{T,R,S,C,ctl,parts:[],sel:null,hidden:new Set(),layer:'all',hits:[],move:null,mhits:new Set()});
+ const MAT={muscle:new T.MeshStandardMaterial({color:'#b5483a',roughness:.48}),bone:new T.MeshStandardMaterial({color:'#e8dfcc',roughness:.7}),tendon:new T.MeshStandardMaterial({color:'#efeae0',roughness:.5})};
+ function resize(){const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;const rw=(st.querySelector('.rail')?.offsetWidth||0)+8;R.setSize(w,h,false);C.aspect=w/h;C.setViewOffset(w,h,rw/2,0,w,h);C.updateProjectionMatrix()}
+ B.resize=resize;new ResizeObserver(resize).observe(st);resize();
+ try{const buf=await bFetch();msg.textContent='整理模型中…';
+  const ld=new GL();ld.setMeshoptDecoder(MD);
+  const g=await new Promise((ok,no)=>ld.parse(buf,'./models/',ok,no));
+  g.scene.traverse(o=>{if(!o.isMesh)return;const ex=o.userData&&o.userData.name?o.userData:(o.parent&&o.parent.userData)||{};
+   const kind=ex.kind||'muscle';o.geometry.computeVertexNormals();o.material=MAT[kind].clone();if(kind==='muscle'){let h=0;for(const c of (ex.name||o.name).replace(/\.[lr].*$/,''))h=(h*31+c.charCodeAt(0))|0;const v=((h>>>0)%1000)/1000;o.userData.base=new T.Color().setHSL(.012+v*.018,.52+v*.1,.36+v*.08);o.material.color.copy(o.userData.base)}o.userData.info=bName(ex.name||o.name,kind);o.userData.kind=kind;B.parts.push(o)});
+  S.add(g.scene);bPrepAnim();msg.textContent='';bView('front',true);if(B.pending){const f=B.pending;B.pending=null;f()}}
+ catch(e){msg.textContent='全身模型載入失敗：'+(e&&e.message||e);return}
+ let down=null;R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+ R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;bPick(e)});
+ (function loop(t){requestAnimationFrame(loop);if(!st.offsetParent)return;bAnimStep(t||0);ctl.update();R.render(S,C)})()}
+const BV={front:[0,1,1],back:[0,1,-1],side:[1,1,0]};
+function bView(v,now){if(!B||!B.C)return;document.querySelectorAll('[data-bview]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bview===v));
+ const d=BV[v],t=B.ctl.target,a=B.C.aspect||1,F=B.frame||{h:1.75,w:.8},tn=Math.tan(15*Math.PI/180),rwf=Math.max(.5,1-((bEl('bstage').querySelector('.rail')?.offsetWidth||0)+8)/(bEl('bstage').clientWidth||1)),dist=Math.max(F.h/2*1.2/tn,F.w/2*1.25/(tn*a*rwf));const to=new B.T.Vector3(d[0],0,d[2]).normalize().multiplyScalar(dist).add(new B.T.Vector3(t.x,t.y+0.05,t.z));
+ if(now){B.C.position.copy(to);return}const from=B.C.position.clone();let k=0;
+ (function step(){k=Math.min(1,k+.06);const s=k*k*(3-2*k);B.C.position.lerpVectors(from,to,s);if(k<1)requestAnimationFrame(step)})()}
+function bVisible(o){return !B.hidden.has(o)&&(B.layer==='all'||(B.layer==='muscle'?o.userData.kind!=='bone':o.userData.kind==='bone'))}
+function bPaint(){if(!B||!B.parts)return;const hs=new Set([...B.hits,...B.mhits]);const dim=B.mhits.size>0;
+ for(const o of B.parts){o.visible=bVisible(o);const m=o.material;const on=o===B.sel||hs.has(o);
+  const ghost=dim&&!on&&o.userData.kind!=='bone';const asst=!ghost&&o!==B.sel&&B.massist&&B.massist.has(o)&&!B.hits.length;const tr=ghost||asst;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.opacity=ghost?.13:asst?.45:1;m.depthWrite=!tr;o.renderOrder=ghost?2:asst?1:0;
+  m.emissive.set(on?'#ff6a00':'#000000');m.emissiveIntensity=on?.55:0;
+  if(o===B.sel||hs.has(o))m.color.set(o.userData.kind==='bone'?'#ffd23a':asst?'#ff9a52':'#ff2a12');else if(o.userData.base)m.color.copy(o.userData.base);else m.color.set(o.userData.kind==='bone'?'#e8dfcc':'#efeae0')}
+ bEl('bpeel').disabled=!B.sel||B.sel.userData.kind==='bone'&&B.layer==='bone'}
+function bPick(e){const r=B.R.domElement.getBoundingClientRect();const p=new B.T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ const rc=new B.T.Raycaster();rc.setFromCamera(p,B.C);const hit=rc.intersectObjects(B.parts.filter(o=>o.visible&&!(o.material.transparent&&o.material.opacity<.5)),false)[0];
+ B.sel=hit?hit.object:null;B.hits=[];bPaint();bInfo()}
+function bLabel(i){return `${i.side?i.side+'側 ':''}${i.zh||i.en}`}
+function bInfo(){const box=bEl('binfo');if(!B.sel){box.innerHTML='<p class="small">沒有點到東西。點模型上的肌肉或骨頭試試看。</p>';return}
+ const i=B.sel.userData.info;const card=bCard(i);
+ box.innerHTML=`<div class="zh">${esc(i.zh||i.en)} ${i.zh&&i.kind!=='tendon'?`<span class="tag ${i.book?'t-fact':'t-chk'}">${i.book?'書上':'待核對'}</span>`:''}</div>
+ <div class="en">${esc(i.en)}${i.side?'　·　'+i.side+'側':''}　·　${i.kind==='bone'?'骨頭':i.kind==='tendon'?'肌腱':'肌肉'}</div>
+ ${/^臀[中小]肌$/.test(i.zh)?`<p class="small" style="margin-top:8px"><span class="tag t-chk">待核對</span> 書上圖 1.42（p.36，後面觀）有一處標示寫「臀中肌 Gluteus minimus」，中文和英文對不上，所以那一處可能是臀中肌，也可能是臀小肌。p.315 寫明：臀小肌深藏在臀中肌底下，連到大轉子前側。</p>`:''}
+ ${card?`<button class="ob" id="bcard" style="margin-top:8px">看肌肉卡</button>`:''}`;
+ if(card)bEl('bcard').addEventListener('click',()=>bGoCard(card))}
+function bGoCard(card){const q=bEl('mq');q.value=card.n;renderGrid();location.hash='muscles';setTimeout(()=>scrollTo(0,0),0)}
+function bSearch(q){if(!B||!B.parts)return;q=q.trim().toLowerCase();B.hits=[];B.sel=null;if(!B.move)B.mhits=new Set();
+ if(q){B.hits=B.parts.filter(o=>{const i=o.userData.info;return (i.zh&&i.zh.toLowerCase().includes(q))||i.en.toLowerCase().includes(q)})}
+ const names=[...new Set(B.hits.map(o=>o.userData.info.zh||o.userData.info.en))];
+ bEl('bhits').innerHTML=q?(names.length?`<span class="small">找到 ${B.hits.length} 個部位：</span>`+names.slice(0,12).map(n=>`<span class="tag">${esc(n)}</span>`).join(''):'<span class="small">找不到。可以試試英文，例如 gluteus。</span>'):'';
+ if(B.hits.length===1)B.sel=B.hits[0],B.hits=[];bPaint();if(B.sel)bInfo()}
+document.querySelectorAll('[data-bview]').forEach(b=>b.addEventListener('click',()=>bView(b.dataset.bview)));
+document.querySelectorAll('[data-blayer]').forEach(b=>b.addEventListener('click',()=>{if(!B||!B.parts)return;B.layer=b.dataset.blayer;
+ document.querySelectorAll('[data-blayer]').forEach(x=>x.setAttribute('aria-pressed',x===b));bPaint()}));
+bEl('bpeel').addEventListener('click',()=>{if(!B||!B.sel)return;B.hidden.add(B.sel);B.sel=null;bPaint();
+ bEl('binfo').innerHTML=`<p class="small">已剝開 ${B.hidden.size} 條。按「全部放回」可以還原。</p>`});
+bEl('bshowall').addEventListener('click',()=>{if(!B||!B.parts)return;B.hidden.clear();B.sel=null;B.hits=[];B.move=null;B.mhits=new Set();bEl('bmoveOut').innerHTML='';bMoveChips();bEl('bsearch').value='';bEl('bhits').innerHTML='';bPaint()});
+let bst;bEl('bsearch').addEventListener('input',e=>{clearTimeout(bst);bst=setTimeout(()=>bSearch(e.target.value),250)});
+function bRoute(){const h=location.hash.slice(1);if(h==='body'||!VIEWS.includes(h)){bootBody();setTimeout(()=>B&&B.resize&&B.resize(),0)}}
+addEventListener('hashchange',bRoute);bRoute();
+
+/* 動作與協同肌 */
+function bMoveChips(){const box=bEl('bmoves');const mv=(B&&B.move)||'';if(mv!==(box.dataset.last||'')){box.dataset.last=mv;const cur=mv?(BMV.find(v=>v.k===mv)||{}).j:null;if(cur)box.dataset.grp=cur}const grp=box.dataset.grp||'脊柱';
+ if(!box.dataset.built){box.dataset.built='1';const g=j=>BMV.filter(v=>v.j===j).map(v=>`<button class="rchip" data-bmove="${v.k}" data-j="${v.j}">${esc(v.n.replace(/（.*$/,''))}<small>${esc(v.en.replace(/ to the right$/,' (R)').replace(/ \((internal|external)\)/,''))}</small></button>`).join('');
+  box.innerHTML=`<div class="bseg" role="tablist"><button type="button" data-grp="脊柱">Spine</button><button type="button" data-grp="髖關節">Hip (R)</button></div>${g('脊柱')}${g('髖關節')}`;
+  box.querySelectorAll('[data-grp]').forEach(b=>b.addEventListener('click',()=>{box.dataset.grp=b.dataset.grp;bMoveChips()}));
+  box.querySelectorAll('[data-bmove]').forEach(b=>b.addEventListener('click',()=>bSetMove(b.dataset.bmove===(B&&B.move)?null:b.dataset.bmove)))}
+ box.querySelectorAll('[data-grp]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.grp===grp)));
+ box.querySelectorAll('[data-bmove]').forEach(b=>{b.hidden=b.dataset.j!==grp;b.setAttribute('aria-pressed',String(!!B&&B.move===b.dataset.bmove))})}
+function bSideOf(v,x){const s=x[4]||(v.side==='R'?'same':'both');return s==='both'?null:s==='same'?'右':'左'}
+function bSetMove(k){if(!B||!B.parts){if(B)B.pending=()=>bSetMove(k);return}
+ B.move=k;B.mhits=new Set();B.massist=new Set();bAnimSet(k);B.sel=null;B.hits=[];const out=bEl('bmoveOut');
+ if(!k){bPaint();bMoveChips();out.innerHTML='';return}
+ const v=BMV.find(x=>x.k===k);if(B.layer==='bone'){B.layer='all';document.querySelectorAll('[data-blayer]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.blayer==='all'))}
+ for(const x of v.L)for(const o of bMatch(x[3],bSideOf(v,x))){if(/輔助/.test(x[1])&&!v.L.some(y=>y!==x&&!/輔助/.test(y[1])&&bMatch(y[3],bSideOf(v,y)).includes(o)))B.massist.add(o);B.mhits.add(o)}
+ bPaint();bMoveChips();bView(v.view);
+ out.innerHTML=`<h3>${esc(v.j)}・${esc(v.n)}</h3><div class="en" style="color:var(--mute);margin:-4px 0 4px">${esc(v.j==='脊柱'?'Spine':'Hip joint')} · ${esc(v.en)}</div>
+ <div class="small">拮抗動作：${esc(v.a)}｜來源：${esc(v.src)}｜<span class="tag t-fact">書上</span> 清單照書上的貢獻度排序；打 * 的是書上圖中沒畫出的肌肉。${v.j==='髖關節'?'模型上只亮右腿。':''}</div>
+ ${v.note?`<p class="small">${esc(v.note)}</p>`:''}
+ <ol class="syn">${v.L.map((x,i)=>{const has=bMatch(x[3],bSideOf(v,x)).length>0;return `<li><button data-bi="${i}">${esc(x[0])}</button>${x[1]?`<span class="small">（${esc(x[1])}）</span>`:''}${has?'':' <span class="tag t-chk">模型沒有</span>'}</li>`}).join('')}</ol>
+ <p class="small">紅色是主要肌肉，<span style="color:#e07020">淺橘色半透明</span>是書上標「輔助」的肌肉。其他肌肉變成半透明，所以深層的肌肉（例如腰大肌、多裂肌）也看得到。點清單上的名字可以只看那一條。再按一次同一個動作可以取消。</p>`;
+ out.querySelectorAll('[data-bi]').forEach(b=>b.addEventListener('click',()=>{const x=v.L[+b.dataset.bi];const ms=bMatch(x[3],bSideOf(v,x));
+  B.sel=ms[0]||null;B.hits=ms.slice(1);bPaint();if(B.sel)bInfo();else{const c=x[2]&&M.find(m=>m.id===x[2]);bEl('binfo').innerHTML=`<p class="small">模型裡沒有「${esc(x[0])}」，無法在 3D 上亮起。${c?'':''}</p>`+(c?`<button class="ob" id="bcard2">看${esc(c.n)}的肌肉卡</button>`:'');if(c)bEl('bcard2').addEventListener('click',()=>bGoCard(c))}
+  if(innerWidth<760)bEl('binfo').scrollIntoView({behavior:'smooth',block:'nearest'})}))}
+function bShowCard(id){const c=M.find(m=>m.id===id);if(!c)return;location.hash='body';
+ const go=()=>{bSetMove(null);const ms=bMatch(c.z,null);B.sel=ms[0]||null;B.hits=ms.slice(1);B.mhits=new Set(ms);bPaint();bInfo();bView(/腹部|前側|前內側|大腿內側|骨盆內/.test(c.layer)?'front':'back')};
+ if(B&&B.parts)go();else{bootBody();setTimeout(()=>{if(B&&B.parts)go();else if(B)B.pending=go},0)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-body]');if(b)bShowCard(b.dataset.body)});
+bMoveChips();
+
+/* 動作示範：把身體分成「右腿」「上半身」兩段，繞關節轉動（骨頭跟著動，肌肉沒有變形） */
+const BANIM={sp_flex:['up','x',38],sp_ext:['up','x',-22],sp_rot:['up','y',35],sp_lat:['up','z',25],
+ hip_flex:['leg','x',-60],hip_ext:['leg','x',22],hip_abd:['leg','z',30],hip_add:['leg','z',-14],hip_ir:['leg','y',-30],hip_er:['leg','y',30]};
+function bPrepAnim(){const T=B.T;let rs=0,n=0;const box=new T.Box3();
+ for(const o of B.parts){o.geometry.computeBoundingBox();const c=o.geometry.boundingBox.getCenter(new T.Vector3());o.updateMatrixWorld();c.applyMatrix4(o.matrixWorld);o.userData.c=c;o.userData.m0=o.matrix.clone();o.matrixAutoUpdate=false;box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+  if(/femur/.test(o.userData.info.raw)){if(o.userData.info.side==='右'){rs+=c.x;n++}}}
+ const R=Math.sign(rs||1),hip=B.parts.filter(o=>/femur/.test(o.userData.info.raw)&&o.userData.info.side==='右').map(o=>{o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);return b})[0];
+ const hipY=hip?hip.max.y-.04:box.min.y+(box.max.y-box.min.y)*.52,hipX=hip?(R>0?hip.max.x-.03:hip.min.x+.03):R*.09;
+ const crest=B.parts.find(o=>/^hip bone/.test(o.userData.info.raw));let waistY=hipY+.17;
+ if(crest){crest.geometry.computeBoundingBox();waistY=crest.geometry.boundingBox.clone().applyMatrix4(crest.matrixWorld).max.y-.02}
+ BV.side=[R,1,0];B.frame={cy:(box.min.y+box.max.y)/2,h:box.max.y-box.min.y,w:box.max.x-box.min.x};B.ctl.target.set(0,B.frame.cy,0);B.anim={R,leg:{p:new T.Vector3(hipX-R*.04,hipY,0),list:B.parts.filter(o=>o.userData.c.y<hipY+.02&&o.userData.c.x*R>.035&&o.userData.c.x*R<.21&&!/hip bone|sacrum|coccyx|gluteus|piriformis|gemellus|obturator internus|quadratus femoris|psoas|iliacus/.test(o.userData.info.raw))},
+  up:{p:new T.Vector3(0,waistY,0),list:B.parts.filter(o=>o.userData.c.y>waistY||Math.abs(o.userData.c.x)>.21)},k:null,t0:0,on:true}}
+function bAnimSet(k){if(!B||!B.anim)return;bAnimReset();B.anim.k=k&&BANIM[k]?k:null;B.anim.t0=performance.now();const b=bEl('bplay');if(b){b.hidden=!B.anim.k;b.textContent=B.anim.on?'❚❚ 暫停動作':'▶ 播放動作'}}
+function bAnimReset(){if(!B||!B.anim)return;for(const o of B.parts){o.matrix.copy(o.userData.m0);o.matrixWorldNeedsUpdate=true}}
+function bAnimStep(t){const A=B.anim;if(!A||!A.k||!A.on)return;const [seg,ax,deg]=BANIM[A.k];const S=A[seg];
+ const ph=((t-A.t0)/3600)%1,u=ph<.4?ph/.4:ph<.55?1:ph<.95?1-(ph-.55)/.4:0,e=u*u*(3-2*u);
+ let ang=deg*Math.PI/180*e;if(ax==='z'&&seg==='leg')ang*=A.R;if(ax==='z'&&seg==='up')ang*=-A.R;if(ax==='y'&&seg==='up')ang*=A.R;if(ax==='y'&&seg==='leg')ang*=A.R;
+ const T=B.T,q=new T.Quaternion().setFromAxisAngle(new T.Vector3(ax==='x'?1:0,ax==='y'?1:0,ax==='z'?1:0),ang);
+ const M=new T.Matrix4().makeTranslation(S.p.x,S.p.y,S.p.z).multiply(new T.Matrix4().makeRotationFromQuaternion(q)).multiply(new T.Matrix4().makeTranslation(-S.p.x,-S.p.y,-S.p.z));
+ for(const o of S.list){o.matrix.multiplyMatrices(M,o.userData.m0);o.matrixWorldNeedsUpdate=true}}
+bEl('bplay').addEventListener('click',()=>{if(!B||!B.anim)return;B.anim.on=!B.anim.on;if(!B.anim.on)bAnimReset();else B.anim.t0=performance.now();bEl('bplay').textContent=B.anim.on?'❚❚ 暫停動作':'▶ 播放動作'});
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
