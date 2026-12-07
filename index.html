@@ -136,7 +136,7 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
 <style>
 #bstage{position:relative;height:min(72vh,680px);min-height:380px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,light-dark(#a8a39a,#2a2d33),light-dark(#6f6a62,#15171a))}
 #bstage canvas{display:block;width:100%;height:100%;touch-action:none}
-#bstage .ovl-top{right:124px}
+#bstage .ovl-top{right:124px}#bstage .bdep{display:inline-flex;gap:inherit;margin-left:6px}#bstage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #bmoves{display:flex;flex-direction:column;gap:4px}#bmoves .rchip{min-height:34px;padding:4px 7px;font-size:13.5px;user-select:none;-webkit-user-select:none}#bmoves .rchip small{font-size:10px;margin-top:0}#bmoves .rchip[hidden]{display:none}.bseg{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:2px}.bseg button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:3px 2px;font-size:13px;line-height:1.15;cursor:pointer;color:var(--mute);user-select:none;-webkit-user-select:none}.bseg button small{display:block;font-size:9.5px}.bseg button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
 #bmsg{position:absolute;inset:auto 130px 10px 10px;font-size:13px;color:var(--mute)}
 .bwrap{position:relative}
@@ -152,6 +152,7 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
   <div class="ovl-top">
     <button class="ob" data-bview="front" aria-pressed="true">前</button><button class="ob" data-bview="back" aria-pressed="false">後</button><button class="ob" data-bview="side" aria-pressed="false">側</button>
     <button class="ob" data-blayer="all" aria-pressed="true" style="margin-left:6px">全部</button><button class="ob" data-blayer="muscle" aria-pressed="false">肌肉</button><button class="ob" data-blayer="bone" aria-pressed="false">骨骼</button>
+    <span class="bdep" role="group" aria-label="肌肉層次"><button class="ob" data-bdepth="0" aria-pressed="true">淺層</button><button class="ob" data-bdepth="1" aria-pressed="false">中層</button><button class="ob" data-bdepth="2" aria-pressed="false">深層</button></span>
   </div>
   <div class="rail" aria-label="選動作"><div id="bmoves" role="group" aria-label="動作"></div></div>
   <button class="ob" id="bplay" hidden style="position:absolute;left:8px;bottom:10px;z-index:3">❚❚ 暫停動作</button>
@@ -164,6 +165,7 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
 </div>
 <div id="bhits"></div>
 <div id="binfo" class="card" style="margin-top:10px"><p class="small">點模型上的肌肉或骨頭，這裡會顯示中英文名稱。想看深層，就點一條肌肉再按「剝開這條」，把它暫時藏起來。</p></div>
+<p class="small" style="margin-top:10px"><span class="tag t-inf">推論</span> 上方「淺層／中層／深層」是我依一般解剖的分層，不是書上的分類：中層＝拿掉最外層（斜方肌、闊背肌、三角肌、胸大肌、臀大肌等），深層＝再拿掉中層（菱形肌、臀中肌、棘上／棘下肌等），露出豎脊肌、多裂肌、臀小肌、梨狀肌、腰大肌等。只分軀幹、背、肩、髖和大腿；手臂、小腿、臉沒有分層。</p>
 <p class="small" style="margin-top:10px">名稱旁標 <span class="tag t-fact">書上</span> 的是書上的用詞；標 <span class="tag t-chk">待核對</span> 的是我翻的，還沒對照書。背部和髖部的肌肉卡（A／O／I／N）在「Cards」分頁，卡片上的「在全身模型上看」會跳回這裡亮起那條肌肉。</p>
 <p class="fignote small">3D 模型：Z-Anatomy（CC BY-SA 4.0），源自 BodyParts3D（The Database Center for Life Science，CC BY-SA 2.1 Japan）。本頁已簡化網格並只保留肌肉、肌腱與骨骼，修改後的模型同樣以 CC BY-SA 4.0 提供。</p>
 </section>
@@ -775,7 +777,7 @@ async function bootBody(){if(B)return;B={};const msg=bEl('bmsg');
  const S=new T.Scene();const C=new T.PerspectiveCamera(30,1,0.05,20);
  S.add(new T.HemisphereLight(0xffffff,0x6f625c,1.25));const dl=new T.DirectionalLight(0xffffff,1.9);dl.position.set(1.2,2,3);C.add(dl);const rim=new T.DirectionalLight(0xffe8dc,.9);rim.position.set(-2,1.5,-3);C.add(rim);S.add(C);
  const ctl=new OC(C,R.domElement);ctl.enableDamping=true;ctl.target.set(0,0.95,0);ctl.minDistance=0.3;ctl.maxDistance=6;
- Object.assign(B,{T,R,S,C,ctl,parts:[],sel:null,hidden:new Set(),layer:'all',hits:[],move:null,mhits:new Set()});
+ Object.assign(B,{T,R,S,C,ctl,parts:[],sel:null,hidden:new Set(),layer:'all',depth:0,hits:[],move:null,mhits:new Set()});
  const MAT={muscle:new T.MeshStandardMaterial({color:'#b5483a',roughness:.48}),bone:new T.MeshStandardMaterial({color:'#e8dfcc',roughness:.7}),tendon:new T.MeshStandardMaterial({color:'#efeae0',roughness:.5})};
  function resize(){const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;const rw=(st.querySelector('.rail')?.offsetWidth||0)+8;R.setSize(w,h,false);C.aspect=w/h;C.setViewOffset(w,h,rw/2,0,w,h);C.updateProjectionMatrix()}
  B.resize=resize;new ResizeObserver(resize).observe(st);resize();
@@ -783,7 +785,7 @@ async function bootBody(){if(B)return;B={};const msg=bEl('bmsg');
   const ld=new GL();ld.setMeshoptDecoder(MD);
   const g=await new Promise((ok,no)=>ld.parse(buf,'./models/',ok,no));
   g.scene.traverse(o=>{if(!o.isMesh)return;const ex=o.userData&&o.userData.name?o.userData:(o.parent&&o.parent.userData)||{};
-   const kind=ex.kind||'muscle';o.geometry.computeVertexNormals();o.material=MAT[kind].clone();if(kind==='muscle'){let h=0;for(const c of (ex.name||o.name).replace(/\.[lr].*$/,''))h=(h*31+c.charCodeAt(0))|0;const v=((h>>>0)%1000)/1000;o.userData.base=new T.Color().setHSL(.012+v*.018,.52+v*.1,.36+v*.08);o.material.color.copy(o.userData.base)}o.userData.info=bName(ex.name||o.name,kind);o.userData.kind=kind;B.parts.push(o)});
+   const kind=ex.kind||'muscle';o.geometry.computeVertexNormals();o.material=MAT[kind].clone();if(kind==='muscle'){let h=0;for(const c of (ex.name||o.name).replace(/\.[lr].*$/,''))h=(h*31+c.charCodeAt(0))|0;const v=((h>>>0)%1000)/1000;o.userData.base=new T.Color().setHSL(.012+v*.018,.52+v*.1,.36+v*.08);o.material.color.copy(o.userData.base)}o.userData.info=bName(ex.name||o.name,kind);o.userData.kind=kind;o.userData.dep=kind==='bone'?0:bDep(ex.name||o.name);B.parts.push(o)});
   S.add(g.scene);bPrepAnim();msg.textContent='';bView('front',true);if(B.pending){const f=B.pending;B.pending=null;f()}}
  catch(e){msg.textContent='全身模型載入失敗：'+(e&&e.message||e);return}
  let down=null;R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
@@ -794,7 +796,12 @@ function bView(v,now){if(!B||!B.C)return;document.querySelectorAll('[data-bview]
  const d=BV[v],t=B.ctl.target,a=B.C.aspect||1,F=B.frame||{h:1.75,w:.8},tn=Math.tan(15*Math.PI/180),rwf=Math.max(.5,1-((bEl('bstage').querySelector('.rail')?.offsetWidth||0)+8)/(bEl('bstage').clientWidth||1)),dist=Math.max(F.h/2*1.2/tn,F.w/2*1.25/(tn*a*rwf));const to=new B.T.Vector3(d[0],0,d[2]).normalize().multiplyScalar(dist).add(new B.T.Vector3(t.x,t.y+0.05,t.z));
  if(now){B.C.position.copy(to);return}const from=B.C.position.clone();let k=0;
  (function step(){k=Math.min(1,k+.06);const s=k*k*(3-2*k);B.C.position.lerpVectors(from,to,s);if(k<1)requestAnimationFrame(step)})()}
-function bVisible(o){return !B.hidden.has(o)&&(B.layer==='all'||(B.layer==='muscle'?o.userData.kind!=='bone':o.userData.kind==='bone'))}
+/* 淺層／中層／深層：推論（依一般解剖分層，只分軀幹、背、肩、髖、大腿） */
+const BD1=/trapezius|latissimus|deltoid|pectoralis_major|external_abdominal_oblique|rectus_abdominis|sternocleidomastoid|gluteus_maximus|tensor_fasciae|fascia_lata|sartorius|gracilis|long_head_of_biceps_femoris|semitendinosus|rectus_femoris|vastus_lateralis|vastus_medialis|adductor_longus/i,
+ BD2=/rhomboid|levator_scapulae|serratus|pectoralis_minor|subclavius|internal_abdominal_oblique|gluteus_medius|supraspinatus|infraspinatus|teres_m|splenius|semimembranosus|short_head_of_biceps_femoris|adductor_brevis|pectineus/i,
+ BD3=/iliocostalis|longissimus|spinalis|multifidus|rotatores|semispinalis|capitis_muscle|quadratus_lumborum|transversus_abdominis|gluteus_minimus|piriformis|gemellus|obturator|quadratus_femoris|psoas|iliacus|adductor_m|vastus_intermedius|subscapular|intertransversarii|intercostal/i;
+function bDep(raw){return BD1.test(raw)?1:BD2.test(raw)?2:BD3.test(raw)?3:0}
+function bVisible(o){const d=o.userData.dep||0;if(B.depth&&d&&d<=B.depth)return false;return !B.hidden.has(o)&&(B.layer==='all'||(B.layer==='muscle'?o.userData.kind!=='bone':o.userData.kind==='bone'))}
 function bPaint(){if(!B||!B.parts)return;const hs=new Set([...B.hits,...B.mhits]);const dim=B.mhits.size>0;
  for(const o of B.parts){o.visible=bVisible(o);const m=o.material;const on=o===B.sel||hs.has(o);
   const ghost=dim&&!on&&o.userData.kind!=='bone';const asst=!ghost&&o!==B.sel&&B.massist&&B.massist.has(o)&&!B.hits.length;const tr=ghost||asst;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.opacity=ghost?.13:asst?.45:1;m.depthWrite=!tr;o.renderOrder=ghost?2:asst?1:0;
@@ -819,6 +826,8 @@ function bSearch(q){if(!B||!B.parts)return;q=q.trim().toLowerCase();B.hits=[];B.
  bEl('bhits').innerHTML=q?(names.length?`<span class="small">找到 ${B.hits.length} 個部位：</span>`+names.slice(0,12).map(n=>`<span class="tag">${esc(n)}</span>`).join(''):'<span class="small">找不到。可以試試英文，例如 gluteus。</span>'):'';
  if(B.hits.length===1)B.sel=B.hits[0],B.hits=[];bPaint();if(B.sel)bInfo()}
 document.querySelectorAll('[data-bview]').forEach(b=>b.addEventListener('click',()=>bView(b.dataset.bview)));
+document.querySelectorAll('[data-bdepth]').forEach(b=>b.addEventListener('click',()=>{if(!B||!B.parts)return;B.depth=+b.dataset.bdepth;
+ document.querySelectorAll('[data-bdepth]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(B.sel&&!bVisible(B.sel)){B.sel=null;bInfo&&bInfo()}bPaint()}));
 document.querySelectorAll('[data-blayer]').forEach(b=>b.addEventListener('click',()=>{if(!B||!B.parts)return;B.layer=b.dataset.blayer;
  document.querySelectorAll('[data-blayer]').forEach(x=>x.setAttribute('aria-pressed',x===b));bPaint()}));
 bEl('bpeel').addEventListener('click',()=>{if(!B||!B.sel)return;B.hidden.add(B.sel);B.sel=null;bPaint();
