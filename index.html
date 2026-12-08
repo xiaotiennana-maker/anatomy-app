@@ -31,6 +31,7 @@ button{font:inherit;color:inherit}
 <style>#intro{position:fixed;inset:0;z-index:50;background:rgba(20,19,17,.55);display:flex;align-items:center;justify-content:center;padding:16px}#intro[hidden]{display:none}#intro .box{background:var(--panel);color:var(--ink);border-radius:16px;max-width:460px;width:100%;padding:20px 20px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3);max-height:90vh;overflow:auto}#intro h2{margin:0 0 4px;font-size:22px}#intro ol{padding-left:20px;margin:10px 0;line-height:1.6}#intro li{margin-bottom:8px}#intro .go{display:block;width:100%;margin-top:10px;padding:10px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-size:16px;cursor:pointer}</style>
 <style>.mdot{display:inline-block;width:.72em;height:.72em;border-radius:50%;margin:0 .35em 0 0;vertical-align:.02em;flex:none}.mdot.pm{background:#ff2a12}.mdot.as{background:#ffc21a}.mdot.an{background:#2f7bff}.mdot.bn{background:#8fe39a}.mlegend{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11.5px;color:var(--ink)}.mlegend span{white-space:nowrap}.rail .rfoot{margin-top:auto;padding-top:6px;display:flex;flex-direction:column;gap:5px}.rail .rfoot .mlegend{flex-direction:column}.rail .rfoot.rtop{margin:0 0 6px;padding:0 0 6px;border-bottom:1px solid var(--line)}.ob.tog{font-size:12px;padding:5px 6px;white-space:normal;line-height:1.2}.ob.tog[aria-pressed=true]{background:#2f7bff;border-color:#2f7bff;color:#fff}ol.syn li{display:flex;align-items:baseline;flex-wrap:wrap}</style>
 <style>.sbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.sbar .ob[aria-pressed=true]{background:var(--ink);color:var(--bg)}.sbar .ob:disabled{opacity:.45}</style>
+<style>.ob.tog.arr[aria-pressed=true]{background:#3b2415;border-color:#3b2415;color:#fff}.ob.tog:disabled{opacity:.45}</style>
 </head>
 <body>
 
@@ -120,14 +121,14 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
         <button class="ob" id="clearBtn" aria-pressed="false">清除</button>
       </div>
       <div class="rail" aria-label="選關節與動作">
-        <div class="rfoot rtop"><div class="mlegend"><span><i class="mdot pm"></i>主動</span><span><i class="mdot as"></i>協同</span><span><i class="mdot an"></i>拮抗</span><span><i class="mdot bn"></i>骨頭</span></div><button class="ob tog" id="santa" type="button" aria-pressed="false">顯示拮抗肌</button></div>
+        <div class="rfoot rtop"><div class="mlegend"><span><i class="mdot pm"></i>主動</span><span><i class="mdot as"></i>協同</span><span><i class="mdot an"></i>拮抗</span><span><i class="mdot bn"></i>骨頭</span></div><button class="ob tog" id="santa" type="button" aria-pressed="false">顯示拮抗肌</button><button class="ob tog arr" id="sarrow" type="button" aria-pressed="false" disabled>拉力線</button></div>
         <div class="rlab">關節</div><div id="jointChips" role="group" aria-label="關節"></div>
         <div class="rlab">動作</div><div id="moveChips" role="group" aria-label="動作"></div>
       </div>
       <div id="glmsg" aria-live="polite"></div><div id="tapname" aria-live="polite"></div>
     </div>
     <div id="layerNote" aria-live="polite"></div>
-    <div class="sbar" id="sbar"><button class="ob" id="speel" type="button" disabled>剝開這條</button><button class="ob" id="siso" type="button" aria-pressed="false" disabled>只看這條</button><button class="ob" id="sghost" type="button" aria-pressed="false" disabled>其他半透明</button><button class="ob" id="sarrow" type="button" aria-pressed="false" disabled>拉力線</button><button class="ob" id="sshow" type="button">全部放回</button></div>
+    <div class="sbar" id="sbar"><button class="ob" id="speel" type="button" disabled>剝開這條</button><button class="ob" id="siso" type="button" aria-pressed="false" disabled>只看這條</button><button class="ob" id="sghost" type="button" aria-pressed="false" disabled>其他半透明</button><button class="ob" id="sshow" type="button">全部放回</button></div>
     <div id="speeled" class="ptags"></div><div id="sarrnote" class="small" hidden><span class="tag t-inf">推論</span> 拉力線（深咖啡色箭頭）：從止點（實心點）指向起點（空心點），表示肌肉收縮時把止點拉往哪個方向，<b>不代表力量大小</b>。方向依書上起止點（I→O）判斷；箭頭兩端的位置是由模型形狀估計的，扇形肌肉（斜方肌、三角肌、胸大肌）依分段各畫一支。</div>
   </div>
   <div class="movebox">
@@ -144,7 +145,7 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
 #bstage canvas{display:block;width:100%;height:100%;touch-action:none}
 #bstage .ovl-top{right:124px}#bstage .bdep{display:inline-flex;gap:inherit;margin-left:6px}#bstage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #bmoves{display:flex;flex-direction:column;gap:4px}#bmoves .rchip{min-height:34px;padding:4px 7px;font-size:13.5px;user-select:none;-webkit-user-select:none}#bmoves .rchip small{font-size:10px;margin-top:0}#bmoves .rchip[hidden]{display:none}.bseg{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:2px}.bseg button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:3px 2px;font-size:13px;line-height:1.15;cursor:pointer;color:var(--mute);user-select:none;-webkit-user-select:none}.bseg button small{display:block;font-size:9.5px}.bseg button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
-#bmsg{position:absolute;inset:auto 130px 10px 10px;font-size:13px;color:var(--mute)}#bname{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 140px);z-index:2;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--bg) 80%,transparent);border-radius:8px;padding:2px 8px;pointer-events:none}#bname:empty{display:none}#bplay:not([hidden])~#bname{bottom:52px}#bname{pointer-events:auto;padding:0;background:none;max-height:60%;overflow:auto}#bname .bnhead{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:8px;padding:3px 8px;background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--ink);text-align:left;cursor:pointer}#bname .bnhead .en{font-weight:400;font-size:12.5px;color:var(--mute)}#bname .mini{display:none;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}#bname.open .mini{display:block}#bname .caret{display:inline-block;transition:transform .2s}#bname.open .caret{transform:rotate(90deg)}#bname .mini dl.aoin{margin:0 0 6px}.ptags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.ptag{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}.ptag.undo{border-style:dashed}.dnote{font-size:11px;color:#fff;opacity:.9;align-self:center;margin-left:2px;text-shadow:0 1px 2px rgba(0,0,0,.5)}details.bnotes{margin-top:10px}details.bnotes summary{cursor:pointer;color:var(--mute);font-size:14px}.bseg button.wide{grid-column:1/-1}.cptab{display:flex;flex-direction:column;gap:6px;margin:8px 0}.cprow{display:grid;grid-template-columns:minmax(90px,1fr) minmax(110px,1.2fr) minmax(0,2.4fr);gap:8px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}.cprow.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.cprow .en{display:block;color:var(--mute)}.cpm{display:flex;flex-wrap:wrap;gap:2px 10px}.cpm1{white-space:nowrap}.cpm1 small{color:var(--mute)}.ob.on{background:var(--ink);color:var(--bg)}.cpneu{border-top:1px solid var(--line);margin-top:8px;padding-top:4px}.cpneu ul{margin:4px 0;padding-left:18px}@media(max-width:600px){.cprow{grid-template-columns:1fr}}#bstage .bdep .ob{flex:none;white-space:nowrap}@media(max-width:600px){#bstage .bdep{flex-wrap:wrap}#bstage .dnote{flex-basis:100%;margin:0 0 0 4px;font-size:10.5px}}#bhint{position:absolute;left:10px;right:130px;bottom:10px;z-index:2;font-size:13px;color:#fff;background:rgba(31,30,28,.62);padding:6px 10px;border-radius:10px;pointer-events:none;text-align:center}
+#bmsg{position:absolute;inset:auto 130px 10px 10px;font-size:13px;color:var(--mute)}#bname{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 140px);z-index:2;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--bg) 80%,transparent);border-radius:8px;padding:2px 8px;pointer-events:none}#bname:empty{display:none}#bplay:not([hidden])~#bname{bottom:52px}#bname{pointer-events:auto;padding:0;background:none;max-height:60%;overflow:auto}#bname .bnhead{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:8px;padding:3px 8px;background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--ink);text-align:left;cursor:pointer}#bname .bnhead .en{font-weight:400;font-size:12.5px;color:var(--mute)}#bname .mini{display:none;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}#bname.open .mini{display:block}#bname .caret{display:inline-block;transition:transform .2s}#bname.open .caret{transform:rotate(90deg)}#bname .mini dl.aoin{margin:0 0 6px}.ptags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.ptag{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}.ptag.undo{border-style:dashed}.dnote{font-size:11px;color:#fff;opacity:.9;align-self:center;margin-left:2px;text-shadow:0 1px 2px rgba(0,0,0,.5)}details.bnotes{margin-top:10px}details.bnotes summary{cursor:pointer;color:var(--mute);font-size:14px}.bseg button.wide{grid-column:1/-1}.cptab{display:flex;flex-direction:column;gap:6px;margin:8px 0}.cprow{display:grid;grid-template-columns:minmax(90px,1fr) minmax(110px,1.2fr) minmax(0,2.4fr);gap:8px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}.cprow.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.cprow .en{display:block;color:var(--mute)}.cpm{display:flex;flex-wrap:wrap;gap:2px 10px}.cpm1{white-space:nowrap}.cpm1 small{color:var(--mute)}.ob.on{background:var(--ink);color:var(--bg)}.cpneu{border-top:1px solid var(--line);margin-top:8px;padding-top:4px}.cpneu ul{margin:4px 0;padding-left:18px}@media(max-width:600px){.cprow{grid-template-columns:1fr}}#bstage .bdep .ob{flex:none;white-space:nowrap}@media(max-width:600px){#bstage .bdep{flex-wrap:wrap}#bstage .dnote{flex-basis:100%;margin:0 0 0 4px;font-size:10.5px}}.bbar .ob[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ob.tog.arr[aria-pressed=true]{background:#3b2415;border-color:#3b2415;color:#fff}#bhint{position:absolute;left:10px;right:130px;bottom:10px;z-index:2;font-size:13px;color:#fff;background:rgba(31,30,28,.62);padding:6px 10px;border-radius:10px;pointer-events:none;text-align:center}
 .bwrap{position:relative}
 @media(max-width:760px){.bwrap{position:sticky;top:var(--navh,60px);z-index:4;background:var(--bg);padding:6px 0 4px}#bstage{height:68vh;min-height:400px}@media(max-width:600px){#bstage .rail{width:90px;padding:4px}#bstage .ovl-top{right:100px}#bmoves .rchip{font-size:12.5px;padding:4px 5px}#bmoves .rchip small{font-size:9px}.bseg button{font-size:11.5px}#bname{max-width:calc(100% - 112px)}#bhint{right:104px}}}
 #bsearch{flex:1 1 140px;min-width:0;font:inherit;font-size:14px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -161,7 +162,7 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
     <span class="bdep" role="group" aria-label="肌肉層次"><button class="ob" data-bdepth="0" aria-pressed="true">淺層</button><button class="ob" data-bdepth="1" aria-pressed="false">中層</button><button class="ob" data-bdepth="2" aria-pressed="false">深層</button></span>
   </div>
   <div class="rail" aria-label="選動作"><div id="bmoves" role="group" aria-label="動作"></div>
-    <div class="rfoot"><div class="mlegend"><span><i class="mdot pm"></i>主動</span><span><i class="mdot as"></i>協同</span><span><i class="mdot an"></i>拮抗</span><span><i class="mdot bn"></i>骨頭</span></div><button class="ob tog" id="banta" type="button" aria-pressed="false">顯示拮抗肌</button></div></div>
+    <div class="rfoot"><div class="mlegend"><span><i class="mdot pm"></i>主動</span><span><i class="mdot as"></i>協同</span><span><i class="mdot an"></i>拮抗</span><span><i class="mdot bn"></i>骨頭</span></div><button class="ob tog" id="banta" type="button" aria-pressed="false">顯示拮抗肌</button><button class="ob tog arr" id="barrow" type="button" aria-pressed="false">拉力線</button></div></div>
   <button class="ob" id="bplay" hidden style="position:absolute;left:8px;bottom:10px;z-index:3">❚❚ 暫停動作</button>
   <div id="bhint" hidden>拖曳旋轉・兩指縮放・點肌肉看名稱・右邊選動作</div>
   <div id="bmsg">打開這一頁後才會下載模型（約 5.5 MB）。</div>
@@ -172,6 +173,7 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
   <input id="bsearch" type="search" placeholder="搜尋肌肉或骨頭（中文或英文）" aria-label="搜尋肌肉或骨頭">
   <button class="ob" id="bpeel" disabled>剝開這條</button><button class="ob" id="bshowall">全部放回</button>
 </div>
+<div id="barrnote" class="small" hidden><span class="tag t-inf">推論</span> 拉力線（深咖啡色箭頭）從止點（實心點）指向起點（空心點），表示收縮時把哪一端往哪拉，<b>不代表力量大小</b>。選髖關節動作時，箭頭從腿那端指向骨盆；選脊柱動作時，從上端指向下端；點單一條肌肉時，依肌肉卡的止點判斷。兩端位置由模型形狀估計；打開時動畫會暫停在站姿。</div>
 <div id="bpeeled" class="ptags"></div>
 <div id="bhits"></div>
 <div id="binfo" class="card" style="margin-top:10px"><p class="small">點模型上的肌肉或骨頭，這裡會顯示中英文名稱。想看深層，就點一條肌肉再按「剝開這條」，把它暫時藏起來。</p></div>
@@ -288,9 +290,6 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
 <p>照片已經全部到齊（2026-12-07）：第 2 章肩膀與手臂、第 4 章脊椎與胸廓、第 6 章骨盆與大腿。</p>
 <h3>還在「待核對」的地方</h3>
 <ul class="todo">
-  <li><b>圖 1.42（p.36）</b>：一處標示寫「臀中肌 Gluteus minimus」，中英文對不上。p.315 確認書上用「臀小肌」稱呼 Gluteus minimus，但那張圖畫的是哪一條，照片上看不出來。</li>
-  <li><b>臀大肌起端</b>（p.315）：第一個字有反光，依字形判讀為「尾椎」。</li>
-  <li><b>胸小肌神經</b>（p.92）：括號裡第一個數字有點模糊。</li>
   <li><b>棘肌、最長肌、髂肋肌</b>：書上這三個分枝只列起止點，作用沿用「豎脊肌群」那一框。</li>
 </ul>
 <h3>3D 模型沒有的肌肉</h3>
@@ -334,9 +333,9 @@ const MB=[
  A:['單邊：側屈脊柱到同一側、旋轉脊柱到同一側','雙邊：屈曲脊柱、縮腹'],O:'腹股溝韌帶外側、髂嵴和胸腰筋膜',I:'下三根肋骨內側面、腹肌腱鞘到白線',N:'髂腹下神經和髂腹股溝神經的腹枝（第七、八胸神經、第九到第十二胸神經、第一腰神經）'},
 {id:'transabd',n:'腹橫肌',en:'Transverse abdominis',layer:'腹部・最深層',z:'transversus abdominis',src:'p.211',
  A:['縮腹'],O:'腹股溝韌帶外側、髂嵴、胸腰筋膜和下六根肋骨內側面',I:'腹肌腱鞘到白線',N:'第七到第十二胸神經、第一腰神經、髂腹下神經和髂腹股溝神經的腹枝'},
-{id:'gmax',n:'臀大肌',en:'Gluteus maximus',layer:'髖部・淺層',z:'gluteus maximus',src:'p.315（IMG_3727）',chk:'起端第一個字有反光，依字形判讀為「尾椎」',
+{id:'gmax',n:'臀大肌',en:'Gluteus maximus',layer:'髖部・淺層',z:'gluteus maximus',src:'p.315（IMG_3727；重拍 IMG_3785）',
  A:['所有纖維：伸展髖部、外旋髖部、外展髖部','下段纖維：內收髖部'],O:'尾椎、薦椎緣、後髂嵴、薦粗隆韌帶和薦髂韌帶',I:'髂脛束（上段纖維）以及臀肌粗隆（下段纖維）',N:'下臀神經（第五腰神經和第一、二薦神經）'},
-{id:'gmed',n:'臀中肌',en:'Gluteus medius',layer:'髖部・外側淺層（後側在臀大肌下）',z:'gluteus medius',src:'p.315（IMG_3727）',
+{id:'gmed',n:'臀中肌',en:'Gluteus medius',layer:'髖部・外側淺層（後側在臀大肌下）',z:'gluteus medius',src:'p.315（IMG_3727；重拍 IMG_3785）',
  A:['所有纖維：外展髖部','前面纖維：屈曲髖部、內旋髖部','後面纖維：伸展髖部、外旋髖部'],O:'髂嵴下方、臀線後側與前側之間的髂骨臀肌面',I:'大轉子外側部分',N:'上臀神經（第四、五腰神經和第一薦神經）'},
 {id:'gmin',n:'臀小肌',en:'Gluteus minimus',layer:'髖部・深層（臀中肌底下）',z:'gluteus minimus',src:'p.316（IMG_3728）',
  A:['外展髖部','內旋髖部','屈曲髖部'],O:'前臀肌線前與下臀肌線之間的髂骨臀肌面',I:'大轉子前側部分',N:'上臀神經（第四、五腰神經和第一薦神經）'},
@@ -447,7 +446,7 @@ const M=[
  A:['長頭、外側頭與內側頭：伸展手肘（肱尺關節）','長頭：伸展肩膀、內收肩膀'],O:'長頭：肩胛骨盂下結節；外側頭：肱骨後側表面近端一半處；內側頭：肱骨後側表面遠端一半處',I:'尺骨的鷹嘴突',N:'橈神經（第六、七、八頸神經和第一胸神經）'},
 {id:'serratus',n:'前鋸肌',en:'Serratus anterior',layer:'深層（腋下較淺）',sh:['serratus'],src:'IMG_3574，p.86',
  A:['起點固定：外展肩胛骨、肩胛骨上旋、下壓肩胛骨、把肩胛骨內側緣穩貼在胸廓上','肩胛骨固定：在用力吸氣時可上提胸部'],O:'上面八根或九根肋骨的外側面',I:'肩胛骨內側緣的前側面',N:'長胸神經（第五、六、七、八頸神經）'},
-{id:'pecmin',n:'胸小肌',en:'Pectoralis minor',layer:'深層',sh:['pecmin'],src:'p.92（20261207_150304）',z:'pectoralis minor',chk:'神經那一行括號裡的第一個數字有點模糊',
+{id:'pecmin',n:'胸小肌',en:'Pectoralis minor',layer:'深層',sh:['pecmin'],src:'p.92（20261207_150304；重拍 IMG_3786）',z:'pectoralis minor',
  A:['下壓肩胛骨','外展肩胛骨','肩胛骨下旋','肩胛骨固定：用力吸氣時協助上提胸部'],O:'第三、第四、第五肋骨',I:'肩胛骨喙狀突內側表面',N:'內胸神經、外胸神經溝通分枝纖維（第〔六〕、七、八頸神經、第一胸神經）'},
 {id:'pecmaj',n:'胸大肌',en:'Pectoralis major',layer:'淺層',sh:['pec_u','pec_l'],src:'IMG_3575',
  A:['所有纖維：內收肩膀、內旋肩膀、用力吸氣時（手臂不動）協助上提胸部','上部肌肉纖維：屈曲肩膀、水平內收肩膀','下部肌肉纖維：伸展肩膀'],O:'鎖骨內半部、胸骨、第一到第六肋骨的軟骨',I:'肱骨大結節嵴',N:'上部：外胸神經（第五、六、七頸神經）；下部：外胸神經與內胸神經（第六、七、八頸神經和第一胸神經）'},
@@ -658,7 +657,7 @@ function renderChips(){
 let showAnta=false;
 function oppK(k){const v=byK[k];const w=v&&MV.find(w=>w.j===v.j&&w.n===v.a);return w?w.k:null}
 function setMove(k,k2){if(!k2&&showAnta)k2=oppK(k);setMove0(k,k2)}
-function setMove0(k,k2){stopAnim();jointMode=false;curK=k;const v=byK[k];curJ=v.j;boneHL=JBONE(v.j);renderChips();
+function setMove0(k,k2){stopAnim();selM=null;smode=null;if(tapname)tapname.innerHTML='';jointMode=false;curK=k;const v=byK[k];curJ=v.j;boneHL=JBONE(v.j);renderChips();
  hl=[...new Set(v.L.flatMap(x=>x[2]))];hl2=[];
  const list=(vv,dc)=>`<ol class="syn">${vv.L.map(x=>`<li><i class="mdot ${dc||'pm'}"></i><button data-m="${x[0]}">${esc(x[1]&&x[0]==='rhomboid'?x[1]:byId[x[0]].n)}</button>${x[1]&&x[0]!=='rhomboid'?`<span class="small">（${esc(x[1])}）</span>`:''} <span class="small en">${esc(x[0]==='rhomboid'&&PEN[x[1]]?PEN[x[1]]:byId[x[0]].en.split(' &')[0]+(x[1]&&PEN[x[1]]&&x[0]!=='rhomboid'?', '+PEN[x[1]]:''))}</span>${x[2].length?'':'<span class="small">（模型中沒有）</span>'}</li>`).join('')}</ol>`;
  let h=`<h3>${esc(v.j)}・${esc(v.n)}</h3><div class="en" style="color:var(--mute);margin:-4px 0 4px">${esc(JEN[v.j])} · ${esc(MEN[v.k])}</div><div class="small">拮抗動作：${esc(v.a)}（${esc(MEN[MV.find(w=>w.j===v.j&&w.n===v.a)?.k]||'')}）｜來源：${esc(v.src)}</div>${list(v)}${v.note?`<p class="small"><span class="tag t-chk">待核對</span> ${esc(v.note)}</p>`:''}${SROM[v.k]?`<p class="small rom"><b>一般活動範圍</b>（${esc(SROM[v.k][0])}）：${esc(SROM[v.k][1])} <span class="tag t-fact">書上</span>${SROMX[v.k]?'<br>'+SROMX[v.k]:''}<br><span style="color:var(--mute)">${SROMSRC}。是一般人的大約值，每個人不同。</span></p>`:''}`;
@@ -696,9 +695,9 @@ function sArrowFor(s){const ms=sMeshesOf(s);if(!ms.length)return null;const P=[]
  let A=avg(pr.slice(0,k)),Bp=avg(pr.slice(-k));const ib=sCentroid(INSB[s]);
  let ins=A,ori=Bp;if(ib&&Bp.distanceTo(ib)<A.distanceTo(ib)){ins=Bp;ori=A}
  return [ins,ori]}
-function sDrawArrows(){if(sarrG){scene.remove(sarrG);sarrG=null}if(!sarrows||!selM)return;sarrG=new THREE.Group();
+function sDrawArrows(){if(sarrG){scene.remove(sarrG);sarrG=null}const SH=selM?byId[selM].sh:(curK?hl:[]);if(!sarrows||!SH.length)return;sarrG=new THREE.Group();
  const mat=new THREE.MeshBasicMaterial({color:'#3b2415',depthTest:false,transparent:true,opacity:.96});
- for(const s of byId[selM].sh){if(!visible(s))continue;const r=sArrowFor(s);if(!r)continue;const[ins,ori]=r;const d=ori.clone().sub(ins);const L=d.length();if(L<.01)continue;d.normalize();
+ for(const s of SH){if(!visible(s))continue;const r=sArrowFor(s);if(!r)continue;const[ins,ori]=r;const d=ori.clone().sub(ins);const L=d.length();if(L<.01)continue;d.normalize();
   const g=new THREE.Group();const halo=new THREE.MeshBasicMaterial({color:'#f6f5f2',depthTest:false,transparent:true,opacity:.9});
   const add=(geo,mt,y,ro)=>{const m=new THREE.Mesh(geo,mt);m.position.y=y;m.renderOrder=ro;g.add(m)};
   
@@ -710,9 +709,9 @@ function sApply(){if(!selM||!smode)return;const T=new Set(byId[selM].sh);
  for(const o of meshes){const u=o.userData;if(u.overlay){if(T.has(u.shape)&&visible(u.shape)){o.visible=true;o.material.color.set('#d8372b');o.material.opacity=.78}else if(smode==='iso')o.visible=false;continue}
   if(!u.muscle)continue;const isT=u.shape&&T.has(u.shape)&&!u.whole;
   if(isT){if(o.material.emissive){o.material.emissive.set('#c42a1f');o.material.emissiveIntensity=.45;o.material.needsUpdate=true}continue}if(smode==='iso'){o.visible=false}else{const m=o.material;m.transparent=true;m.opacity=.12;m.depthWrite=false;m.needsUpdate=true}}}
-function sBar(){const has=!!selM;for(const id of ['speel','siso','sghost','sarrow'])document.getElementById(id).disabled=!has;
+function sBar(){const has=!!selM;for(const id of ['speel','siso','sghost'])document.getElementById(id).disabled=!has;document.getElementById('sarrow').disabled=!(has||(curK&&hl.length));
  document.getElementById('siso').setAttribute('aria-pressed',String(smode==='iso'));document.getElementById('sghost').setAttribute('aria-pressed',String(smode==='ghost'));document.getElementById('sarrow').setAttribute('aria-pressed',String(sarrows));
- document.getElementById('sarrnote').hidden=!(sarrows&&has);
+ document.getElementById('sarrnote').hidden=!(sarrows&&(has||(curK&&hl.length)));
  const box=document.getElementById('speeled');if(!speelOrder.length){box.innerHTML='';return}
  box.innerHTML='<span class="small" style="color:var(--mute)">已剝開：</span>'+speelOrder.map((id,n)=>`<button class="ptag" data-sp="${n}">× ${esc(byId[id].n)}</button>`).join('')+'<button class="ptag undo" id="sundo">↶ 上一步</button>';
  box.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{const id=speelOrder.splice(+b.dataset.sp,1)[0];byId[id].sh.forEach(s=>speel.delete(s));draw()}));
@@ -885,7 +884,7 @@ function bPaint(){if(!B||!B.parts)return;const hs=new Set([...B.hits,...B.mhits]
   const anta=dim&&!on&&B.anta&&B.mant&&B.mant.has(o)&&!B.hits.length;const ghost=dim&&!on&&!anta&&o.userData.kind!=='bone';const asst=!ghost&&o!==B.sel&&B.massist&&B.massist.has(o)&&!B.hits.length;const tr=ghost||asst||anta;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.opacity=ghost?.13:asst?.85:anta?.6:1;m.depthWrite=!tr;o.renderOrder=ghost?2:asst?1:0;
   m.emissive.set(on?(asst?'#c08a00':o.userData.kind==='bone'?'#2fa84a':'#a00000'):'#000000');m.emissiveIntensity=on?(asst?.35:.45):0;
   if(o===B.sel||hs.has(o))m.color.set(o.userData.kind==='bone'?'#8fe39a':asst?'#ffc21a':'#e8140c');else if(anta)m.color.set('#2f7bff');else if(o.userData.base)m.color.copy(o.userData.base);else m.color.set(o.userData.kind==='bone'?'#e8dfcc':'#efeae0')}
- bEl('bpeel').disabled=!B.sel||B.sel.userData.kind==='bone'&&B.layer==='bone';if(!B.sel){const t=bEl('bname');if(t)t.innerHTML=''}}
+ bEl('bpeel').disabled=!B.sel||B.sel.userData.kind==='bone'&&B.layer==='bone';if(B.arrows)bArrows();if(!B.sel){const t=bEl('bname');if(t)t.innerHTML=''}}
 function bPick(e){const r=B.R.domElement.getBoundingClientRect();const p=new B.T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
  const rc=new B.T.Raycaster();rc.setFromCamera(p,B.C);const hit=rc.intersectObjects(B.parts.filter(o=>o.visible&&!(o.material.transparent&&o.material.opacity<.5)),false)[0];
  B.sel=hit?hit.object:null;B.hits=[];bPaint();bInfo()}
@@ -896,7 +895,6 @@ function bInfo(){const box=bEl('binfo');{const t=bEl('bname'),i=B.sel&&B.sel.use
  const i=B.sel.userData.info;const card=bCard(i);
  box.innerHTML=`<div class="zh">${esc(i.zh||i.en)} ${i.zh&&i.kind!=='tendon'?`<span class="tag ${i.book?'t-fact':'t-chk'}">${i.book?'書上':'待核對'}</span>`:''}</div>
  <div class="en">${esc(i.en)}${i.side?'　·　'+i.side+'側':''}　·　${i.kind==='bone'?'骨頭':i.kind==='tendon'?'肌腱':'肌肉'}</div>
- ${/^臀[中小]肌$/.test(i.zh)?`<p class="small" style="margin-top:8px"><span class="tag t-chk">待核對</span> 書上圖 1.42（p.36，後面觀）有一處標示寫「臀中肌 Gluteus minimus」，中文和英文對不上，所以那一處可能是臀中肌，也可能是臀小肌。p.315 寫明：臀小肌深藏在臀中肌底下，連到大轉子前側。</p>`:''}
  ${card?`<button class="ob" id="bcard" style="margin-top:8px">看肌肉卡</button>`:''}`;
  if(card)bEl('bcard').addEventListener('click',()=>bGoCard(card))}
 function bGoCard(card){const q=bEl('mq');q.value=card.n;renderGrid();location.hash='muscles';setTimeout(()=>scrollTo(0,0),0)}
@@ -906,6 +904,9 @@ function bSearch(q){if(!B||!B.parts)return;q=q.trim().toLowerCase();B.hits=[];B.
  bEl('bhits').innerHTML=q?(names.length?`<span class="small">找到 ${B.hits.length} 個部位：</span>`+names.slice(0,12).map(n=>`<span class="tag">${esc(n)}</span>`).join(''):'<span class="small">找不到。可以試試英文，例如 gluteus。</span>'):'';
  if(B.hits.length===1)B.sel=B.hits[0],B.hits=[];bPaint();if(B.sel)bInfo()}
 document.querySelectorAll('[data-bview]').forEach(b=>b.addEventListener('click',()=>bView(b.dataset.bview)));
+bEl('barrow').addEventListener('click',e=>{if(!B||!B.parts)return;B.arrows=!B.arrows;e.currentTarget.setAttribute('aria-pressed',String(B.arrows));
+ if(B.anim){if(B.arrows){B.anim.wasOn=B.anim.on;B.anim.on=false;bAnimReset()}else if(B.anim.wasOn){B.anim.on=true;B.anim.t0=performance.now()}const p=bEl('bplay');if(p)p.textContent=B.anim.on?'❚❚ 暫停動作':'▶ 播放動作'}
+ bArrows()});
 bEl('banta').addEventListener('click',e=>{if(!B)return;B.anta=!B.anta;e.currentTarget.setAttribute('aria-pressed',String(B.anta));if(B.move&&B.parts){const v=BMV.find(x=>x.k===B.move);B.mant=bAntaSet(v);bPaint();bMoveOut(v)}else if(B.cp&&B.parts)bCompound(B.cp,B.cprow)});
 document.querySelectorAll('[data-bdepth]').forEach(b=>b.addEventListener('click',()=>{if(!B||!B.parts)return;B.depth=+b.dataset.bdepth;
  document.querySelectorAll('[data-bdepth]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(B.sel&&!bVisible(B.sel)){B.sel=null;bInfo&&bInfo()}bPaint()}));
@@ -990,6 +991,37 @@ function bCompound(key,row){if(!B||!B.parts){if(B)B.pending=()=>bCompound(key,ro
  <p class="small" style="color:var(--mute)">打開右邊「顯示拮抗肌」可以在模型上看到藍色的拮抗肌。模型是站姿，沒有擺出引體向上的姿勢。</p></div>`;
  out.querySelectorAll('[data-row]').forEach(x=>x.addEventListener('click',()=>bCompound(key,+x.dataset.row)));
  bEl('cpall').addEventListener('click',()=>bCompound(key,'all'))}
+
+/* 拉力線（全身）：方向依書上起止點或動作中會動的一端；兩端位置由模型形狀估計（推論） */
+const BIB=[[/股骨|大轉子|小轉子|臀肌粗隆|髂脛束|粗線|轉子/,/femur/],[/脛骨|鵝足/,/tibia/],[/腓骨/,/fibula/],[/肱骨|結節間溝|三角肌粗隆/,/humerus/],[/肋骨|肋軟骨|胸骨|劍突/,/rib|sternum|xiphoid/],[/肩胛/,/scapula/],[/鎖骨/,/clavicle/],[/顳骨|乳突|枕骨|項線|頭骨/,/temporal|occipital/],[/棘突|橫突|椎/,/vertebra/],[/恥骨/,/pubi/]];
+function bBoneC(re,side){const T=B.T;const bx=new T.Box3(),c=new T.Vector3();let n=0;const acc=new T.Vector3();
+ for(const o of B.parts){if(o.userData.kind!=='bone'||!re.test(o.userData.info.raw))continue;if(side&&o.userData.info.side&&o.userData.info.side!==side)continue;bx.setFromObject(o);bx.getCenter(c);acc.add(c);n++}return n?acc.divideScalar(n):null}
+function bArrowFor(ms,mode,info){const T=B.T;const P=[];const v=new T.Vector3();
+ for(const o of ms){o.updateMatrixWorld(true);const p=o.geometry.attributes.position;const st=Math.max(1,Math.floor(p.count/3000));for(let i=0;i<p.count;i+=st){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);P.push(v.clone())}}
+ if(P.length<10)return null;const c=P.reduce((a,p)=>a.add(p),new T.Vector3()).divideScalar(P.length);
+ let ax=new T.Vector3(.3,1,.2).normalize();for(let it=0;it<12;it++){const n=new T.Vector3();for(const p of P){const d=p.clone().sub(c);n.addScaledVector(d,d.dot(ax))}ax=n.normalize()}
+ const pr=P.map(p=>[p.clone().sub(c).dot(ax),p]).sort((a,b)=>a[0]-b[0]);const k=Math.max(3,Math.floor(pr.length*.05));
+ const avg=a=>a.reduce((s,x)=>s.add(x[1]),new T.Vector3()).divideScalar(a.length);let A=avg(pr.slice(0,k)),Z=avg(pr.slice(-k));
+ let ins;if(mode==='low')ins=A.y<Z.y?A:Z;else if(mode==='up')ins=A.y>Z.y?A:Z;else{const card=bCard(info);let bc=null;
+  if(card&&card.I){for(const [kw,re] of BIB)if(kw.test(card.I)){bc=bBoneC(re,info.side);if(bc)break}}
+  ins=bc?(A.distanceTo(bc)<Z.distanceTo(bc)?A:Z):(A.y>Z.y?A:Z)}
+ return [ins,ins===A?Z:A]}
+function bArrows(){const T=B.T;if(B.arrG){B.S.remove(B.arrG);B.arrG=null}const note=bEl('barrnote');
+ if(!B.arrows){if(note)note.hidden=true;return}
+ let groups=[],mode='card';
+ const grp=list=>{const G=new Map();for(const o of list){if(o.userData.kind!=='muscle'||!o.visible)continue;const k=bGroupKey(o);if(!G.has(k))G.set(k,[]);G.get(k).push(o)}return [...G.values()]};
+ if(B.sel&&B.sel.userData.kind==='muscle')groups=grp(B.parts.filter(o=>bGroupKey(o)===bGroupKey(B.sel)));
+ else if(B.move){const v=BMV.find(x=>x.k===B.move);mode=v.j==='髖關節'?'low':'up';let L=[...B.mhits];if(v.side==='both')L=L.filter(o=>o.userData.info.side!=='左');groups=grp(L)}
+ else if(B.cp)groups=grp([...B.mhits]);
+ if(note)note.hidden=false;if(!groups.length)return;
+ const g0=new T.Group();const mat=new T.MeshBasicMaterial({color:'#3b2415',depthTest:false,transparent:true,opacity:.96});
+ groups=groups.filter(ms=>{const bx=new T.Box3();ms.forEach(o=>bx.expandByObject(o));return !(bx.min.x<-.04&&bx.max.x>.04)});
+ for(const ms of groups.slice(0,24)){const r=bArrowFor(ms,mode,ms[0].userData.info);if(!r)continue;const[ins,ori]=r;const d=ori.clone().sub(ins);const L=d.length();if(L<.04)continue;d.normalize();
+  const g=new T.Group();const sh=new T.Mesh(new T.CylinderGeometry(.0035,.0035,L*.84,10),mat);sh.position.y=L*.42;sh.renderOrder=30;g.add(sh);
+  const hd=new T.Mesh(new T.ConeGeometry(.011,Math.min(L*.16,.06),16),mat);hd.position.y=L-Math.min(L*.16,.06)/2;hd.renderOrder=30;g.add(hd);
+  g.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);g.position.copy(ins);g0.add(g);
+  for(const [p,r2,col,ro] of [[ins,.0075,'#3b2415',32],[ori,.009,'#3b2415',31],[ori,.006,'#f6f5f2',32]]){const m=new T.Mesh(new T.SphereGeometry(r2,14,10),new T.MeshBasicMaterial({color:col,depthTest:false}));m.position.copy(p);m.renderOrder=ro;g0.add(m)}}
+ B.arrG=g0;B.S.add(g0)}
 function bSetMove(k){if(!B||!B.parts){if(B)B.pending=()=>bSetMove(k);return}
  B.move=k;B.cp=null;B.mhits=new Set();B.massist=new Set();B.mant=new Set();bAnimSet(k);B.sel=null;B.hits=[];const out=bEl('bmoveOut');
  if(!k){bPaint();bMoveChips();out.innerHTML='';return}
