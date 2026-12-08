@@ -30,6 +30,7 @@ button{font:inherit;color:inherit}
 </style>
 <style>#intro{position:fixed;inset:0;z-index:50;background:rgba(20,19,17,.55);display:flex;align-items:center;justify-content:center;padding:16px}#intro[hidden]{display:none}#intro .box{background:var(--panel);color:var(--ink);border-radius:16px;max-width:460px;width:100%;padding:20px 20px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3);max-height:90vh;overflow:auto}#intro h2{margin:0 0 4px;font-size:22px}#intro ol{padding-left:20px;margin:10px 0;line-height:1.6}#intro li{margin-bottom:8px}#intro .go{display:block;width:100%;margin-top:10px;padding:10px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-size:16px;cursor:pointer}</style>
 <style>.mdot{display:inline-block;width:.72em;height:.72em;border-radius:50%;margin:0 .35em 0 0;vertical-align:.02em;flex:none}.mdot.pm{background:#ff2a12}.mdot.as{background:#ffc21a}.mdot.an{background:#2f7bff}.mdot.bn{background:#8fe39a}.mlegend{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11.5px;color:var(--ink)}.mlegend span{white-space:nowrap}.rail .rfoot{margin-top:auto;padding-top:6px;display:flex;flex-direction:column;gap:5px}.rail .rfoot .mlegend{flex-direction:column}.rail .rfoot.rtop{margin:0 0 6px;padding:0 0 6px;border-bottom:1px solid var(--line)}.ob.tog{font-size:12px;padding:5px 6px;white-space:normal;line-height:1.2}.ob.tog[aria-pressed=true]{background:#2f7bff;border-color:#2f7bff;color:#fff}ol.syn li{display:flex;align-items:baseline;flex-wrap:wrap}</style>
+<style>.sbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.sbar .ob[aria-pressed=true]{background:var(--ink);color:var(--bg)}.sbar .ob:disabled{opacity:.45}</style>
 </head>
 <body>
 
@@ -126,6 +127,8 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
       <div id="glmsg" aria-live="polite"></div><div id="tapname" aria-live="polite"></div>
     </div>
     <div id="layerNote" aria-live="polite"></div>
+    <div class="sbar" id="sbar"><button class="ob" id="speel" type="button" disabled>剝開這條</button><button class="ob" id="siso" type="button" aria-pressed="false" disabled>只看這條</button><button class="ob" id="sghost" type="button" aria-pressed="false" disabled>其他半透明</button><button class="ob" id="sarrow" type="button" aria-pressed="false" disabled>拉力線</button><button class="ob" id="sshow" type="button">全部放回</button></div>
+    <div id="speeled" class="ptags"></div><div id="sarrnote" class="small" hidden><span class="tag t-inf">推論</span> 拉力線（深咖啡色箭頭）：從止點（實心點）指向起點（空心點），表示肌肉收縮時把止點拉往哪個方向，<b>不代表力量大小</b>。方向依書上起止點（I→O）判斷；箭頭兩端的位置是由模型形狀估計的，扇形肌肉（斜方肌、三角肌、胸大肌）依分段各畫一支。</div>
   </div>
   <div class="movebox">
     <div id="moveOut"><p class="small">在模型右邊選一個關節或動作。清單順序依書中「協同肌」頁，代表對該動作的貢獻度，由高到低。點模型上的肌肉可以看卡片；「深層」會拿掉斜方肌、闊背肌、三角肌、胸大肌。</p></div>
@@ -155,7 +158,7 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
   <div class="ovl-top">
     <button class="ob" data-bview="front" aria-pressed="true">前</button><button class="ob" data-bview="back" aria-pressed="false">後</button><button class="ob" data-bview="side" aria-pressed="false">側</button>
     <button class="ob" data-blayer="all" aria-pressed="true" style="margin-left:6px">全部</button><button class="ob" data-blayer="muscle" aria-pressed="false">肌肉</button><button class="ob" data-blayer="bone" aria-pressed="false">骨骼</button>
-    <span class="bdep" role="group" aria-label="肌肉層次"><button class="ob" data-bdepth="0" aria-pressed="true">淺層</button><button class="ob" data-bdepth="1" aria-pressed="false">中層</button><button class="ob" data-bdepth="2" aria-pressed="false">深層</button><span class="dnote">（分層僅軀幹與髖肩）</span></span>
+    <span class="bdep" role="group" aria-label="肌肉層次"><button class="ob" data-bdepth="0" aria-pressed="true">淺層</button><button class="ob" data-bdepth="1" aria-pressed="false">中層</button><button class="ob" data-bdepth="2" aria-pressed="false">深層</button></span>
   </div>
   <div class="rail" aria-label="選動作"><div id="bmoves" role="group" aria-label="動作"></div>
     <div class="rfoot"><div class="mlegend"><span><i class="mdot pm"></i>主動</span><span><i class="mdot as"></i>協同</span><span><i class="mdot an"></i>拮抗</span><span><i class="mdot bn"></i>骨頭</span></div><button class="ob tog" id="banta" type="button" aria-pressed="false">顯示拮抗肌</button></div></div>
@@ -593,13 +596,13 @@ function setup(o,full){o.userData.full=full;o.userData.shape=shapeOf[full]||null
  o.userData.muscle=!!(o.userData.shape||o.userData.extra||o.userData.whole);
  const m=o.material;o.userData.base={color:m.color.clone(),emissive:m.emissive?m.emissive.clone():new THREE.Color(0),ei:m.emissiveIntensity??1,op:m.opacity,tr:m.transparent};meshes.push(o)}
 function resize(){document.documentElement.style.setProperty('--navh',document.getElementById('tabs').offsetHeight+'px');if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight,rw=(document.querySelector('.rail')?.offsetWidth||0)+8;renderer.setSize(w,h,false);camera.aspect=w/h;camera.setViewOffset(w,h,rw/2,0,w,h);camera.zoom=Math.max(.62,Math.min(1,((w-rw)/h)/.8));camera.updateProjectionMatrix();render()}
-function visible(s){return !(layer==='deep'&&SUP.has(s))}
+function visible(s){if(typeof speel!=='undefined'&&speel.has(s))return false;return !(layer==='deep'&&SUP.has(s))}
 function draw(){
  if(!ready){syncLayer();return}
  const any=hl.length||hl2.length;const selSh=selM?new Set(byId[selM].sh):null;
  for(const o of meshes){const m=o.material,b=o.userData.base,u=o.userData,s=u.shape;
   if(u.overlay){const on=hl.includes(s),on2=hl2.includes(s),sel=selSh&&selSh.has(s);
-   o.visible=!!(visible(s)&&(on||on2||sel));m.color.set(on?'#ff2410':on2?'#2d6dff':'#ffd84a');m.opacity=jointMode?.3:(on||on2?.62:.45);continue}
+   o.visible=!!(visible(s)&&(on||on2||sel));m.color.set(on?'#ff2410':on2?'#2d6dff':'#ffffff');m.opacity=jointMode?.3:(on||on2?.62:.45);continue}
   m.color.copy(b.color);if(m.emissive)m.emissive.copy(b.emissive);m.emissiveIntensity=b.ei;m.opacity=b.op;m.transparent=b.tr;m.depthWrite=true;m.depthTest=true;o.renderOrder=0;
   const parts=u.whole||(s?[s]:[]);
   o.visible=!(parts.length&&!parts.some(visible));
@@ -613,7 +616,7 @@ function draw(){
   m.needsUpdate=true}
  const need=[...hl,...hl2].filter(s=>!visible(s));
  lnote.innerHTML=need.length?`被隱藏的淺層肌肉：${[...new Set(need.map(k=>NAME[k]))].join('、')} <button class="chip" id="swapL">顯示全部</button>`:'';
- syncLayer();render()}
+ syncLayer();if(typeof sApply==='function'){sApply();sDrawArrows();sBar()}render()}
 function pick(e){const r=renderer.domElement.getBoundingClientRect();const p=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
  const ray=new THREE.Raycaster();ray.setFromCamera(p,camera);
  const cand=meshes.filter(o=>{const u=o.userData;if(u.overlay)return visible(u.shape)&&!(hl.length+hl2.length&&!hl.includes(u.shape)&&!hl2.includes(u.shape)&&!(u.whole));if(!o.visible||!u.muscle||u.whole)return false;return !(o.material.transparent&&o.material.opacity<.5)});
@@ -671,13 +674,55 @@ jc.addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)retur
 function setJoint(jn){stopAnim();jointMode=true;curJ=jn;curK=null;hl2=[];selM=null;boneHL=JBONE(jn);renderChips();
  const vs=MV.filter(v=>v.j===jn);hl=[...new Set(vs.flatMap(v=>v.L.flatMap(x=>x[2])))];
  const ms=[...new Set(vs.flatMap(v=>v.L.map(x=>x[0])))];
- mo.innerHTML=`<h3>${esc(jn)}</h3><div class="en" style="color:var(--mute);margin:-4px 0 4px">${esc(JEN[jn])}</div><div class="small">模型上<span style="color:#c98a00;font-weight:600">黃色</span>的是${jn===GH?'肱骨':'肩胛骨'}，<span style="color:var(--red);font-weight:600">紅色</span>是所有會移動它的肌肉（依書上協同肌頁）。點上面的動作，可以只看某一個動作用到的肌肉。</div><ol class="syn">${ms.map(id=>`<li><button data-m="${id}">${esc(byId[id].n)}</button> <span class="small en">${esc(byId[id].en)}</span></li>`).join('')}</ol>`;
+ mo.innerHTML=`<h3>${esc(jn)}</h3><div class="en" style="color:var(--mute);margin:-4px 0 4px">${esc(JEN[jn])}</div><div class="small">模型上<span style="color:#2f9a4a;font-weight:600">綠色</span>的是${jn===GH?'肱骨':'肩胛骨'}，<span style="color:var(--red);font-weight:600">紅色</span>是所有會移動它的肌肉（依書上協同肌頁）。點上面的動作，可以只看某一個動作用到的肌肉。</div><ol class="syn">${ms.map(id=>`<li><button data-m="${id}">${esc(byId[id].n)}</button> <span class="small en">${esc(byId[id].en)}</span></li>`).join('')}</ol>`;
  layer='sup';flyTo(jn===GH?'side':'back');draw();}
 mc.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)setMove(b.dataset.k)});
 mo.addEventListener('click',e=>{if(e.target.id==='playBtn'&&curK){play(curK);return}const b=e.target.closest('[data-m]');if(b)showCard(b.dataset.m,true)});
 document.querySelectorAll('[data-view-btn]').forEach(b=>b.addEventListener('click',()=>flyTo(b.dataset.viewBtn)));
 document.getElementById('santa').addEventListener('click',e=>{showAnta=!showAnta;e.currentTarget.setAttribute('aria-pressed',String(showAnta));if(curK)setMove(curK)});
 document.getElementById('goPullup').addEventListener('click',()=>{location.hash='body';setTimeout(()=>{const bx=document.getElementById('bmoves');if(bx){bx.dataset.grp='複合'}bCompound('pullup','all')},60)});
+
+/* 剝開／孤立／半透明／拉力線（只改顯示，不改形狀） */
+const speel=new Set(),speelOrder=[];let smode=null,sarrows=false,sarrG=null;
+const INSB={trap_u:'Clavicle_R',trap_m:'Scapula_R',trap_l:'Scapula_R',levator:'Scapula_R',rhomboid:'Scapula_R',supra:'Humerus_R',infra:'Humerus_R',tminor:'Humerus_R',subscap:'Humerus_R',tmajor:'Humerus_R',lat:'Humerus_R',delt_a:'Humerus_R',delt_m:'Humerus_R',delt_p:'Humerus_R',pec_u:'Humerus_R',pec_l:'Humerus_R',pecmin:'Scapula_R',serratus:'Scapula_R',coraco:'Humerus_R',biceps:'Radius_R',triceps_long:'Ulna_R',triceps_oth:'Ulna_R'};
+function sMeshesOf(s){const ov=meshes.filter(o=>o.userData.overlay&&o.userData.shape===s&&!o.userData.left);if(ov.length)return ov;return meshes.filter(o=>!o.userData.overlay&&o.userData.shape===s&&!o.userData.left&&!o.userData.whole)}
+function sCentroid(name){const o=meshes.find(m=>m.userData.full===name&&!m.userData.left);if(!o)return null;o.updateWorldMatrix(true,false);const b=new THREE.Box3().setFromObject(o);return b.getCenter(new THREE.Vector3())}
+function sArrowFor(s){const ms=sMeshesOf(s);if(!ms.length)return null;const P=[];const v=new THREE.Vector3();
+ for(const o of ms){o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position;const st=Math.max(1,Math.floor(p.count/4000));for(let i=0;i<p.count;i+=st){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);P.push(v.clone())}}
+ const c=P.reduce((a,p)=>a.add(p),new THREE.Vector3()).divideScalar(P.length);
+ let ax=new THREE.Vector3(1,1,1).normalize();for(let it=0;it<12;it++){const n=new THREE.Vector3();for(const p of P){const d=p.clone().sub(c);n.addScaledVector(d,d.dot(ax))}ax=n.normalize()}
+ const pr=P.map(p=>[p.clone().sub(c).dot(ax),p]).sort((a,b)=>a[0]-b[0]);const k=Math.max(3,Math.floor(pr.length*.05));
+ const avg=a=>a.reduce((s,x)=>s.add(x[1]),new THREE.Vector3()).divideScalar(a.length);
+ let A=avg(pr.slice(0,k)),Bp=avg(pr.slice(-k));const ib=sCentroid(INSB[s]);
+ let ins=A,ori=Bp;if(ib&&Bp.distanceTo(ib)<A.distanceTo(ib)){ins=Bp;ori=A}
+ return [ins,ori]}
+function sDrawArrows(){if(sarrG){scene.remove(sarrG);sarrG=null}if(!sarrows||!selM)return;sarrG=new THREE.Group();
+ const mat=new THREE.MeshBasicMaterial({color:'#3b2415',depthTest:false,transparent:true,opacity:.96});
+ for(const s of byId[selM].sh){if(!visible(s))continue;const r=sArrowFor(s);if(!r)continue;const[ins,ori]=r;const d=ori.clone().sub(ins);const L=d.length();if(L<.01)continue;d.normalize();
+  const g=new THREE.Group();const halo=new THREE.MeshBasicMaterial({color:'#f6f5f2',depthTest:false,transparent:true,opacity:.9});
+  const add=(geo,mt,y,ro)=>{const m=new THREE.Mesh(geo,mt);m.position.y=y;m.renderOrder=ro;g.add(m)};
+  
+  add(new THREE.CylinderGeometry(.0028,.0028,L*.84,10),mat,L*.42,30);add(new THREE.ConeGeometry(.0095,L*.16,16),mat,L*.92,30);
+  g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);g.position.copy(ins);sarrG.add(g);
+  for(const [p,r,col,ro] of [[ins,.0065,'#3b2415',32],[ori,.0080,'#3b2415',31],[ori,.0055,'#f6f5f2',32]]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),new THREE.MeshBasicMaterial({color:col,depthTest:false}));m.position.copy(p);m.renderOrder=ro;sarrG.add(m)}}
+ scene.add(sarrG)}
+function sApply(){if(!selM||!smode)return;const T=new Set(byId[selM].sh);
+ for(const o of meshes){const u=o.userData;if(u.overlay){if(T.has(u.shape)&&visible(u.shape)){o.visible=true;o.material.color.set('#d8372b');o.material.opacity=.78}else if(smode==='iso')o.visible=false;continue}
+  if(!u.muscle)continue;const isT=u.shape&&T.has(u.shape)&&!u.whole;
+  if(isT){if(o.material.emissive){o.material.emissive.set('#c42a1f');o.material.emissiveIntensity=.45;o.material.needsUpdate=true}continue}if(smode==='iso'){o.visible=false}else{const m=o.material;m.transparent=true;m.opacity=.12;m.depthWrite=false;m.needsUpdate=true}}}
+function sBar(){const has=!!selM;for(const id of ['speel','siso','sghost','sarrow'])document.getElementById(id).disabled=!has;
+ document.getElementById('siso').setAttribute('aria-pressed',String(smode==='iso'));document.getElementById('sghost').setAttribute('aria-pressed',String(smode==='ghost'));document.getElementById('sarrow').setAttribute('aria-pressed',String(sarrows));
+ document.getElementById('sarrnote').hidden=!(sarrows&&has);
+ const box=document.getElementById('speeled');if(!speelOrder.length){box.innerHTML='';return}
+ box.innerHTML='<span class="small" style="color:var(--mute)">已剝開：</span>'+speelOrder.map((id,n)=>`<button class="ptag" data-sp="${n}">× ${esc(byId[id].n)}</button>`).join('')+'<button class="ptag undo" id="sundo">↶ 上一步</button>';
+ box.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{const id=speelOrder.splice(+b.dataset.sp,1)[0];byId[id].sh.forEach(s=>speel.delete(s));draw()}));
+ document.getElementById('sundo').addEventListener('click',()=>{const id=speelOrder.pop();if(id){byId[id].sh.forEach(s=>speel.delete(s));selM=id}draw()})}
+document.getElementById('speel').addEventListener('click',()=>{if(!selM)return;byId[selM].sh.forEach(s=>speel.add(s));if(!speelOrder.includes(selM))speelOrder.push(selM);selM=null;smode=null;tapname.innerHTML='';draw()});
+document.getElementById('siso').addEventListener('click',()=>{smode=smode==='iso'?null:'iso';draw()});
+document.getElementById('sghost').addEventListener('click',()=>{smode=smode==='ghost'?null:'ghost';draw()});
+document.getElementById('sarrow').addEventListener('click',()=>{sarrows=!sarrows;draw()});
+document.getElementById('sshow').addEventListener('click',()=>{speel.clear();speelOrder.length=0;smode=null;sarrows=false;draw()});
+
 document.getElementById('clearBtn').addEventListener('click',()=>{stopAnim();hl=[];hl2=[];boneHL=[];jointMode=false;selM=null;curK=null;mo.innerHTML='<p class="small">在模型右邊選一個關節或動作。</p>';tapname.textContent='';document.getElementById('cardOut').innerHTML='';renderChips();draw()});
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{const [a,c]=b.dataset.goto.split(',');location.hash='map';setTimeout(()=>{resize();setMove(a,c)},0)}));
 addEventListener('hashchange',()=>setTimeout(resize,0));
@@ -824,7 +869,7 @@ async function bootBody(){if(B)return;B={};const msg=bEl('bmsg');
  R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;bPick(e)});
  (function loop(t){requestAnimationFrame(loop);if(!st.offsetParent)return;bAnimStep(t||0);ctl.update();R.render(S,C)})()}
 const BV={front:[0,1,1],back:[0,1,-1],side:[1,1,0]};
-function bView(v,now){if(!B||!B.C)return;document.querySelectorAll('[data-bview]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bview===v));
+function bView(v,now){if(!B||!B.C)return;B.lastView=v;document.querySelectorAll('[data-bview]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bview===v));
  const d=BV[v],t=B.ctl.target,a=B.C.aspect||1,F=B.frame||{h:1.75,w:.8},tn=Math.tan(15*Math.PI/180),rwf=Math.max(.5,1-((bEl('bstage').querySelector('.rail')?.offsetWidth||0)+8)/(bEl('bstage').clientWidth||1)),dist=Math.max(F.h/2*1.1/tn,F.w/2*1.06/(tn*a*rwf));const to=new B.T.Vector3(d[0],0,d[2]).normalize().multiplyScalar(dist).add(new B.T.Vector3(t.x,t.y+0.05,t.z));
  if(now){B.C.position.copy(to);return}const from=B.C.position.clone();let k=0;
  (function step(){k=Math.min(1,k+.06);const s=k*k*(3-2*k);B.C.position.lerpVectors(from,to,s);if(k<1)requestAnimationFrame(step)})()}
