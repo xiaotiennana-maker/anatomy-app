@@ -129,7 +129,7 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
     </div>
     <div id="layerNote" aria-live="polite"></div>
     <div class="sbar" id="sbar"><button class="ob" id="speel" type="button" disabled>剝開這條</button><button class="ob" id="siso" type="button" aria-pressed="false" disabled>只看這條</button><button class="ob" id="sghost" type="button" aria-pressed="false" disabled>其他半透明</button><button class="ob" id="sshow" type="button">全部放回</button></div>
-    <div id="speeled" class="ptags"></div><div id="sarrnote" class="small" hidden><span class="tag t-inf">推論</span> 拉力線（深咖啡色箭頭）：從止點（實心點）指向起點（空心點），表示肌肉收縮時把止點拉往哪個方向，<b>不代表力量大小</b>。方向依書上起止點（I→O）判斷；箭頭兩端的位置是由模型形狀估計的，扇形肌肉（斜方肌、三角肌、胸大肌）依分段各畫一支。</div>
+    <div id="speeled" class="ptags"></div><div id="sarrnote" class="small" hidden><span class="tag t-inf">推論</span> 拉力線（深咖啡色箭頭）：從止點（實心點）指向起點（空心點），表示肌肉收縮時把止點拉往哪個方向，<b>不代表力量大小</b>。方向依書上起止點（I→O）判斷；箭頭兩端的位置是由模型形狀估計的，扇形肌肉（斜方肌、三角肌、胸大肌）依分段各畫一支。肌肉收縮時其實是把兩端互相拉近；箭頭畫的是「另一端固定、這一端被拉動」的情況（開放鏈）。攀岩或瑜伽手、腳固定時（閉鎖鏈，例如引體向上、下犬式），被拉動的會換成另一端，通常是軀幹被拉向固定的手或腳。</div>
   </div>
   <div class="movebox">
     <div id="moveOut"><p class="small">在模型右邊選一個關節或動作。清單順序依書中「協同肌」頁，代表對該動作的貢獻度，由高到低。點模型上的肌肉可以看卡片；「深層」會拿掉斜方肌、闊背肌、三角肌、胸大肌。</p></div>
@@ -171,9 +171,9 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
 <div id="bmoveOut" class="card"></div>
 <div class="bbar">
   <input id="bsearch" type="search" placeholder="搜尋肌肉或骨頭（中文或英文）" aria-label="搜尋肌肉或骨頭">
-  <button class="ob" id="bpeel" disabled>剝開這條</button><button class="ob" id="bshowall">全部放回</button>
+  <button class="ob" id="bpeel" disabled>剝開這條</button><button class="ob" id="biso" type="button" aria-pressed="false" disabled>只看這條</button><button class="ob" id="bghost" type="button" aria-pressed="false" disabled>其他半透明</button><button class="ob" id="bshowall">全部放回</button>
 </div>
-<div id="barrnote" class="small" hidden><span class="tag t-inf">推論</span> 拉力線（深咖啡色箭頭）從止點（實心點）指向起點（空心點），表示收縮時把哪一端往哪拉，<b>不代表力量大小</b>。選髖關節動作時，箭頭從腿那端指向骨盆；選脊柱動作時，從上端指向下端；點單一條肌肉時，依肌肉卡的止點判斷。兩端位置由模型形狀估計；打開時動畫會暫停在站姿。</div>
+<div id="barrnote" class="small" hidden><span class="tag t-inf">推論</span> 拉力線（深咖啡色箭頭）從止點（實心點）指向起點（空心點），表示收縮時把哪一端往哪拉，<b>不代表力量大小</b>。選髖關節動作時，箭頭從腿那端指向骨盆；選脊柱動作時，從上端指向下端；點單一條肌肉時，依肌肉卡的止點判斷。兩端位置由模型形狀估計；打開時動畫會暫停在站姿。肌肉收縮時其實是把兩端互相拉近；箭頭畫的是「另一端固定、這一端被拉動」的情況（開放鏈）。攀岩或瑜伽手、腳固定時（閉鎖鏈，例如引體向上、下犬式），被拉動的會換成另一端，通常是軀幹被拉向固定的手或腳。</div>
 <div id="bpeeled" class="ptags"></div>
 <div id="bhits"></div>
 <div id="binfo" class="card" style="margin-top:10px"><p class="small">點模型上的肌肉或骨頭，這裡會顯示中英文名稱。想看深層，就點一條肌肉再按「剝開這條」，把它暫時藏起來。</p></div>
@@ -884,7 +884,7 @@ function bPaint(){if(!B||!B.parts)return;const hs=new Set([...B.hits,...B.mhits]
   const anta=dim&&!on&&B.anta&&B.mant&&B.mant.has(o)&&!B.hits.length;const ghost=dim&&!on&&!anta&&o.userData.kind!=='bone';const asst=!ghost&&o!==B.sel&&B.massist&&B.massist.has(o)&&!B.hits.length;const tr=ghost||asst||anta;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.opacity=ghost?.13:asst?.85:anta?.6:1;m.depthWrite=!tr;o.renderOrder=ghost?2:asst?1:0;
   m.emissive.set(on?(asst?'#c08a00':o.userData.kind==='bone'?'#2fa84a':'#a00000'):'#000000');m.emissiveIntensity=on?(asst?.35:.45):0;
   if(o===B.sel||hs.has(o))m.color.set(o.userData.kind==='bone'?'#8fe39a':asst?'#ffc21a':'#e8140c');else if(anta)m.color.set('#2f7bff');else if(o.userData.base)m.color.copy(o.userData.base);else m.color.set(o.userData.kind==='bone'?'#e8dfcc':'#efeae0')}
- bEl('bpeel').disabled=!B.sel||B.sel.userData.kind==='bone'&&B.layer==='bone';if(B.arrows)bArrows();if(!B.sel){const t=bEl('bname');if(t)t.innerHTML=''}}
+ if(!B.sel||B.sel.userData.kind!=='muscle')B.bmode=null;if(B.bmode){const k=bGroupKey(B.sel);for(const o of B.parts){if(o.userData.kind==='bone'||!o.visible)continue;const m=o.material;if(bGroupKey(o)===k){m.transparent=false;m.opacity=1;m.depthWrite=true;m.color.set('#e8140c');m.emissive.set('#a00000');m.emissiveIntensity=.45;m.needsUpdate=true;continue}if(B.bmode==='iso')o.visible=false;else{m.transparent=true;m.opacity=.12;m.depthWrite=false;o.renderOrder=2;m.needsUpdate=true}}}{const ok=!!(B.sel&&B.sel.userData.kind==='muscle');for(const [id,md] of [['biso','iso'],['bghost','ghost']]){const b=bEl(id);if(b){b.disabled=!ok;b.setAttribute('aria-pressed',String(B.bmode===md))}}}bEl('bpeel').disabled=!B.sel||B.sel.userData.kind==='bone'&&B.layer==='bone';if(B.arrows)bArrows();if(!B.sel){const t=bEl('bname');if(t)t.innerHTML=''}}
 function bPick(e){const r=B.R.domElement.getBoundingClientRect();const p=new B.T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
  const rc=new B.T.Raycaster();rc.setFromCamera(p,B.C);const hit=rc.intersectObjects(B.parts.filter(o=>o.visible&&!(o.material.transparent&&o.material.opacity<.5)),false)[0];
  B.sel=hit?hit.object:null;B.hits=[];bPaint();bInfo()}
@@ -920,11 +920,11 @@ function bPeelTags(){const box=bEl('bpeeled');if(!box)return;if(!B.hidden.size){
  box.querySelectorAll('[data-pk]').forEach(btn=>btn.addEventListener('click',()=>{for(const o of arr[+btn.dataset.pk][1]){B.hidden.delete(o);B.peelOrder=(B.peelOrder||[]).map(g=>g.filter(x=>x!==o)).filter(g=>g.length)}bPaint();bPeelTags()}));
  const m=bEl('pmore');if(m)m.addEventListener('click',()=>{box.dataset.all='1';bPeelTags()});
  bEl('pundo').addEventListener('click',()=>{const last=(B.peelOrder||[]).pop();if(last){for(const o of last){B.hidden.delete(o)}B.sel=last[0];bPaint();bInfo()}bPeelTags()})}
-bEl('bpeel').addEventListener('click',()=>{if(!B||!B.sel)return;B.peelOrder=B.peelOrder||[];
+bEl('bpeel').addEventListener('click',()=>{if(!B||!B.sel)return;B.bmode=null;B.peelOrder=B.peelOrder||[];
  const k=bGroupKey(B.sel);const same=B.parts.filter(o=>o.userData.kind===B.sel.userData.kind&&bGroupKey(o)===k&&!B.hidden.has(o));
  for(const o of same)B.hidden.add(o);B.peelOrder.push(same);B.sel=null;bPaint();bInfo();bPeelTags();
  bEl('binfo').innerHTML=`<p class="small">已剝開「${esc(k.split('|')[0])}」（${same.length} 塊）。點上方的標籤可以單獨放回，或按「↶ 上一步」。</p>`});
-bEl('bshowall').addEventListener('click',()=>{if(!B||!B.parts)return;B.hidden.clear();B.peelOrder=[];const p=bEl('bpeeled');if(p)delete p.dataset.all;bPaint();bPeelTags()});
+bEl('bshowall').addEventListener('click',()=>{if(!B||!B.parts)return;B.bmode=null;B.hidden.clear();B.peelOrder=[];const p=bEl('bpeeled');if(p)delete p.dataset.all;bPaint();bPeelTags()});
 let bst;bEl('bsearch').addEventListener('input',e=>{clearTimeout(bst);bst=setTimeout(()=>bSearch(e.target.value),250)});
 function bRoute(){const h=location.hash.slice(1);if(h==='body'||!VIEWS.includes(h)){bootBody();setTimeout(()=>B&&B.resize&&B.resize(),0)}}
 addEventListener('hashchange',bRoute);bRoute();
@@ -932,7 +932,7 @@ addEventListener('hashchange',bRoute);bRoute();
 /* 動作與協同肌 */
 function bMoveChips(){const box=bEl('bmoves');const mv=(B&&(B.move||B.cp))||'';if(mv!==(box.dataset.last||'')){box.dataset.last=mv;const cur=mv?(BMV.find(v=>v.k===mv)||{}).j:(B&&B.cp?'複合':null);if(cur)box.dataset.grp=cur}const grp=box.dataset.grp||'脊柱';
  if(!box.dataset.built){box.dataset.built='1';const g=j=>BMV.filter(v=>v.j===j).map(v=>`<button class="rchip" data-bmove="${v.k}" data-j="${v.j}">${esc(v.n.replace(/（.*$/,''))}<small>${esc(v.en.replace(/ to the right$/,' (R)').replace(/ \((internal|external)\)/,''))}</small></button>`).join('');
-  box.innerHTML=`<div class="bseg" role="tablist"><button type="button" data-grp="脊柱">Spine</button><button type="button" data-grp="髖關節">Hip</button><button type="button" data-grp="複合" class="wide">Combo 複合</button></div>${g('脊柱')}${g('髖關節')}<button class="rchip" data-cp="pullup" data-j="複合">引體向上<small>Pull-up（向上）</small></button>`;
+  box.innerHTML=`<div class="bseg" role="tablist"><button type="button" data-grp="脊柱">Spine</button><button type="button" data-grp="髖關節">Hip</button><button type="button" data-grp="複合" class="wide">Combo</button></div>${g('脊柱')}${g('髖關節')}<button class="rchip" data-cp="pullup" data-j="複合">引體向上<small>Pull-up（向上）</small></button>`;
   box.querySelectorAll('[data-grp]').forEach(b=>b.addEventListener('click',()=>{box.dataset.grp=b.dataset.grp;bMoveChips()}));
   box.querySelectorAll('[data-bmove]').forEach(b=>b.addEventListener('click',()=>{bHintOff();bSetMove(b.dataset.bmove===(B&&B.move)?null:b.dataset.bmove)}));
   box.querySelectorAll('[data-cp]').forEach(b=>b.addEventListener('click',()=>{bHintOff();bCompound(B&&B.cp?null:b.dataset.cp,'all')}))}
@@ -988,7 +988,7 @@ function bCompound(key,row){if(!B||!B.parts){if(B)B.pending=()=>bCompound(key,ro
  <li>抵消上提的是書上「下壓」清單：<b>斜方肌下段、胸小肌、前鋸肌</b>。</li>
  <li>但<b>斜方肌下段</b>和<b>前鋸肌</b>也在「上旋」清單，跟引體向上要的「下旋」方向相反。所以它們只在「下壓」這個方向幫忙，在旋轉方向反而要被菱形肌、提肩胛肌、胸小肌壓過。</li>
  <li><b>胸小肌</b>同時在「下壓」和「下旋」清單，兩個方向都順。</li></ul>
- <p class="small" style="color:var(--mute)">打開右邊「顯示拮抗肌」可以在模型上看到藍色的拮抗肌。模型是站姿，沒有擺出引體向上的姿勢。</p></div>`;
+ <p class="small" style="color:var(--mute)">打開右邊「顯示拮抗肌」可以在模型上看到藍色的拮抗肌。模型是站姿，沒有擺出引體向上的姿勢。</p><p class="small" style="color:var(--mute)"><span class="tag t-inf">推論</span> 「拉力線」箭頭畫的是開放鏈的方向（從止點指向起點）。引體向上是雙手固定在單槓上的閉鎖鏈，實際被拉動的是軀幹：軀幹被拉向手臂，和箭頭方向相反。</p></div>`;
  out.querySelectorAll('[data-row]').forEach(x=>x.addEventListener('click',()=>bCompound(key,+x.dataset.row)));
  bEl('cpall').addEventListener('click',()=>bCompound(key,'all'))}
 
@@ -1069,14 +1069,16 @@ function bAnimStep(t){const A=B.anim;if(!A||!A.k||!A.on)return;const [seg,ax,deg
  const M=new T.Matrix4().makeTranslation(S.p.x,S.p.y,S.p.z).multiply(new T.Matrix4().makeRotationFromQuaternion(q)).multiply(new T.Matrix4().makeTranslation(-S.p.x,-S.p.y,-S.p.z));
  for(const o of S.list){o.matrix.multiplyMatrices(M,o.userData.m0);o.matrixWorldNeedsUpdate=true}}
 bEl('bplay').addEventListener('click',()=>{if(!B||!B.anim)return;B.anim.on=!B.anim.on;if(!B.anim.on)bAnimReset();else B.anim.t0=performance.now();bEl('bplay').textContent=B.anim.on?'❚❚ 暫停動作':'▶ 播放動作'});
+
+for(const [id,md] of [['biso','iso'],['bghost','ghost']])bEl(id).addEventListener('click',()=>{if(!B||!B.sel)return;B.bmode=B.bmode===md?null:md;bPaint()});
 }
 </script>
 <div id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT"><div class="box">
 <h2 id="introT">Muscle Map</h2><p class="small" style="margin:0">認識瑜伽和攀岩用到的肌肉</p>
 <ol>
-<li><b>全身</b>：用手指拖曳轉動 3D 人體，兩指縮放；點一條肌肉看中英文名稱。右邊選 <b>Spine</b> 或 <b>Hip</b> 的動作，模型會動，出力的肌肉變紅（主動）或黃（協同）。</li>
+<li><b>全身</b>：用手指拖曳轉動 3D 人體，兩指縮放；點一條肌肉看中英文名稱。右邊選 <b>Spine</b> 或 <b>Hip</b> 的動作，模型會動。顏色：紅＝主動、黃＝協同、藍＝拮抗（按「顯示拮抗肌」）、綠＝骨頭；深咖啡色箭頭＝拉力線（按「拉力線」）。上方「淺層／中層／深層」只分軀幹、肩、髖和大腿，手臂和小腿不分層。</li>
 <li><b>肩膀</b>：肩膀與手臂的精細模型，選關節和動作看哪些肌肉在出力。</li>
-<li><b>肌肉卡</b>、<b>主題</b>整理、<b>練習</b>自動出題。全身頁右邊的 <b>Combo 複合</b> 可以拆解引體向上。</li>
+<li><b>肌肉卡</b>、<b>主題</b>整理、<b>練習</b>自動出題。全身頁右邊的 <b>Combo</b> 可以拆解引體向上。</li>
 </ol>
 <p class="small">第一次打開要下載約 5 MB 的模型，請等一下。</p>
 <button class="go" type="button" id="introGo">開始使用</button></div></div>
