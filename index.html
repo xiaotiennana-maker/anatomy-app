@@ -77,7 +77,7 @@ section[data-view]{display:none}section[data-view].on{display:block}
 .figwrap{background:var(--panel);border-radius:18px;padding:10px 10px 6px}
 #stage{position:relative;height:min(68vh,620px);min-height:380px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,light-dark(#a8a39a,#2a2d33),light-dark(#6f6a62,#15171a))}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#glmsg{position:absolute;inset:auto 0 45% 0;text-align:center;color:var(--mute);font-size:15px;pointer-events:none}
+#glmsg{position:absolute;inset:auto 0 45% 0;text-align:center;color:var(--mute);font-size:15px;pointer-events:none}#glmsg button{pointer-events:auto;z-index:5;position:relative}
 #tapname{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 140px);font-size:15px;font-weight:600;background:color-mix(in srgb,var(--bg) 80%,transparent);border-radius:8px;padding:2px 8px;pointer-events:none}
 #tapname:empty{display:none}#tapname{pointer-events:auto;padding:0;background:none;max-height:60%;overflow:auto;z-index:3}#tapname .bnhead{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:8px;padding:3px 8px;background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--ink);text-align:left;cursor:pointer}#tapname .bnhead .en{font-weight:400;font-size:12.5px;color:var(--mute)}#tapname .mini{display:none;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:400}#tapname.open .mini{display:block}#tapname .caret{display:inline-block;transition:transform .2s}#tapname.open .caret{transform:rotate(90deg)}#tapname .mini dl.aoin{margin:0 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -145,7 +145,7 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
 #bstage canvas{display:block;width:100%;height:100%;touch-action:none}
 #bstage .ovl-top{right:124px}#bstage .bdep{display:inline-flex;gap:inherit;margin-left:6px}#bstage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #bmoves{display:flex;flex-direction:column;gap:4px}#bmoves .rchip{min-height:34px;padding:4px 7px;font-size:13.5px;user-select:none;-webkit-user-select:none}#bmoves .rchip small{font-size:10px;margin-top:0}#bmoves .rchip[hidden]{display:none}.bseg{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:2px}.bseg button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:3px 2px;font-size:13px;line-height:1.15;cursor:pointer;color:var(--mute);user-select:none;-webkit-user-select:none}.bseg button small{display:block;font-size:9.5px}.bseg button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
-#bmsg{position:absolute;inset:auto 130px 10px 10px;font-size:13px;color:var(--mute)}#bname{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 140px);z-index:2;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--bg) 80%,transparent);border-radius:8px;padding:2px 8px;pointer-events:none}#bname:empty{display:none}#bplay:not([hidden])~#bname{bottom:52px}#bname{pointer-events:auto;padding:0;background:none;max-height:60%;overflow:auto}#bname .bnhead{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:8px;padding:3px 8px;background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--ink);text-align:left;cursor:pointer}#bname .bnhead .en{font-weight:400;font-size:12.5px;color:var(--mute)}#bname .mini{display:none;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}#bname.open .mini{display:block}#bname .caret{display:inline-block;transition:transform .2s}#bname.open .caret{transform:rotate(90deg)}#bname .mini dl.aoin{margin:0 0 6px}.ptags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.ptag{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}.ptag.undo{border-style:dashed}.dnote{font-size:11px;color:#fff;opacity:.9;align-self:center;margin-left:2px;text-shadow:0 1px 2px rgba(0,0,0,.5)}details.bnotes{margin-top:10px}details.bnotes summary{cursor:pointer;color:var(--mute);font-size:14px}.bseg button.wide{grid-column:1/-1}
+#bmsg{position:absolute;inset:auto 130px 10px 10px;font-size:13px;color:var(--mute);z-index:3}.mmretry{font:inherit;font-size:14px;margin-left:6px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}#bname{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 140px);z-index:2;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--bg) 80%,transparent);border-radius:8px;padding:2px 8px;pointer-events:none}#bname:empty{display:none}#bplay:not([hidden])~#bname{bottom:52px}#bname{pointer-events:auto;padding:0;background:none;max-height:60%;overflow:auto}#bname .bnhead{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:8px;padding:3px 8px;background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--ink);text-align:left;cursor:pointer}#bname .bnhead .en{font-weight:400;font-size:12.5px;color:var(--mute)}#bname .mini{display:none;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}#bname.open .mini{display:block}#bname .caret{display:inline-block;transition:transform .2s}#bname.open .caret{transform:rotate(90deg)}#bname .mini dl.aoin{margin:0 0 6px}.ptags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.ptag{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}.ptag.undo{border-style:dashed}.dnote{font-size:11px;color:#fff;opacity:.9;align-self:center;margin-left:2px;text-shadow:0 1px 2px rgba(0,0,0,.5)}details.bnotes{margin-top:10px}details.bnotes summary{cursor:pointer;color:var(--mute);font-size:14px}.bseg button.wide{grid-column:1/-1}
 .bseg button.combo{grid-column:1/-1;order:-1;min-height:46px;padding:8px 6px;font-size:15px;font-weight:700;color:#7a2a1c;border:1.5px solid rgba(160,60,40,.45);background:rgba(200,80,50,.08);margin-bottom:3px}
 .bseg button.combo small{font-size:10px;font-weight:500;margin-top:1px}
 .bseg button.combo[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
@@ -588,7 +588,7 @@ function init(){
  const loader=new GLTFLoader();
  glmsg.textContent='載入 3D 模型中…';
  const t0=Date.now();const slow=setInterval(()=>{if(ready){clearInterval(slow);return}const sec=Math.round((Date.now()-t0)/1000);if(sec>=20)glmsg.dataset.sec=sec;if(!/失敗/.test(glmsg.textContent))glmsg.textContent=glmsg.textContent.replace(/（已等 \d+ 秒）$/,'')+`（已等 ${sec} 秒）`},5000);
- const fail=err=>{glmsg.textContent='3D 模型載入失敗：'+(err&&err.message||err)+'。請重新整理頁面再試一次。';console.error(err)};
+ const fail=err=>{console.error(err);mmFailMsg(glmsg,'3D 模型',err)};
  fetchGLB().then(buf=>loader.parse(buf,'./models/',g=>{
   const root=g.scene;const add=[];
   root.traverse(o=>{if(!o.isMesh)return;o.material=o.material.clone();const full=nodeName(o);setup(o,full);if(/_R$/.test(full))add.push(o)});
@@ -599,11 +599,8 @@ function init(){
  renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||!ready)return;pick(e)});
 }
 async function fetchGLB(){
- const res=await fetch('./models/shoulder.gltf.json');if(!res.ok)throw new Error('檔案回應 '+res.status);
- const rd=res.body.getReader();const parts=[];let got=0;
- for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;glmsg.textContent=`下載 3D 模型中… ${(got/1e6).toFixed(1)} / 6.0 MB`}
- glmsg.textContent='整理 3D 模型中…';
- const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
+ const all=await mmGet('./models/shoulder.gltf.json?v=1e32d602',(got,k)=>{const p=Math.min(99,Math.round(got/6.04e6*100));glmsg.textContent=`下載 3D 模型中… ${p}%（${(got/1e6).toFixed(1)} / 6.0 MB）`+(k?`　第 ${k+1} 次嘗試`:'')});
+ glmsg.textContent='整理 3D 模型中…';const got=all.length;
  const json=JSON.parse(new TextDecoder().decode(all));
  const b64=json.buffers[0].uri.slice(json.buffers[0].uri.indexOf(',')+1);const str=atob(b64);const bin=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bin[i]=str.charCodeAt(i);
  delete json.buffers[0].uri;json.buffers[0].byteLength=bin.length;
@@ -863,10 +860,18 @@ function bName(raw,kind){const side=/stern|manubrium|xiphoid/i.test(raw)?'':/\.l
  return{zh:e?e[1]:(kind==='tendon'?'肌腱':''),book:e?!!e[2]:false,en,side,kind,raw:low}}
 function bCard(i){const L=M.filter(m=>m.z&&new RegExp(m.z).test(i.raw));L.sort((a,b)=>a.z.length-b.z.length);return L[0]||(i.zh&&M.find(m=>m.n===i.zh))||null}
 function bMatch(z,side){return z?B.parts.filter(o=>o.userData.kind==='muscle'&&new RegExp(z).test(o.userData.info.raw)&&(!side||o.userData.info.side===side)):[]}
-function bFetch(){return fetch('./models/body.gltf.json').then(async res=>{if(!res.ok)throw new Error('檔案回應 '+res.status);
- const rd=res.body.getReader();const parts=[];let got=0;
- for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;bEl('bmsg').textContent=`下載全身模型中… ${(got/1e6).toFixed(1)} / 5.5 MB`}
- const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
+/* 下載大檔：讀串流顯示進度；網路中斷時自動重試 2 次（等 1.5 秒、4 秒） */
+async function mmGet(url,onp){let err;
+ for(let k=0;k<3;k++){try{if(k)await new Promise(r=>setTimeout(r,k===1?1500:4000));
+   const res=await fetch(url);if(!res.ok)throw new Error('檔案回應 '+res.status);
+   const rd=res.body.getReader();const parts=[];let got=0;
+   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(onp)onp(got,k)}
+   const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return all}
+  catch(e){err=e;if(/檔案回應 4/.test(e.message))break}}
+ throw err}
+function mmFailMsg(el,what,e){el.innerHTML='';el.append(what+'載入失敗：'+(e&&e.message||e)+'（已自動重試 2 次）。網路不穩時常見，');
+ const b=document.createElement('button');b.textContent='重新載入';b.className='mmretry';b.onclick=()=>location.reload();el.append(b)}
+function bFetch(){return mmGet('./models/body.gltf.json?v=46c808ac',(got,k)=>{const p=Math.min(99,Math.round(got/5.28e6*100));bEl('bmsg').textContent=`下載全身模型中… ${p}%（${(got/1e6).toFixed(1)} / 5.3 MB）`+(k?`　第 ${k+1} 次嘗試`:'')}).then(all=>{
  const json=JSON.parse(new TextDecoder().decode(all));const u=json.buffers[0].uri;const str=atob(u.slice(u.indexOf(',')+1));
  const bin=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bin[i]=str.charCodeAt(i);
  delete json.buffers[0].uri;json.buffers[0].byteLength=bin.length;
@@ -894,7 +899,7 @@ async function bootBody(){if(B)return;B={};const msg=bEl('bmsg');
   g.scene.traverse(o=>{if(!o.isMesh)return;const ex=o.userData&&o.userData.name?o.userData:(o.parent&&o.parent.userData)||{};
    const kind=ex.kind||'muscle';o.geometry.computeVertexNormals();o.material=MAT[kind].clone();if(kind==='muscle'){let h=0;for(const c of (ex.name||o.name).replace(/\.[lr].*$/,''))h=(h*31+c.charCodeAt(0))|0;const v=((h>>>0)%1000)/1000;o.userData.base=new T.Color().setHSL(.012+v*.018,.52+v*.1,.36+v*.08);o.material.color.copy(o.userData.base)}o.userData.info=bName(ex.name||o.name,kind);{const I=o.userData.info;o.updateWorldMatrix(true,false);o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld),c=bb.getCenter(new T.Vector3());const spans=bb.min.x<-.02&&bb.max.x>.02;if(Math.abs(c.x)>.02&&(I.side||!spans)&&!/^(sternum|manubrium|xiphoid)/.test(I.raw)){const s=c.x>0?'左':'右';if(s!==I.side){I.sideFix=I.side||'無';I.side=s}}}o.userData.kind=kind;o.userData.dep=kind==='bone'?0:bDep(ex.name||o.name);B.parts.push(o)});
   S.add(g.scene);bPrepAnim();msg.textContent='';try{if(!localStorage.getItem('mm_hint'))bEl('bhint').hidden=false}catch(e){bEl('bhint').hidden=false}bView('front',true);if(B.pending){const f=B.pending;B.pending=null;f()}}
- catch(e){msg.textContent='全身模型載入失敗：'+(e&&e.message||e);return}
+ catch(e){console.error(e);mmFailMsg(msg,'全身模型',e);return}
  let down=null;R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];bHintOff()});
  R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;bPick(e)});
  (function loop(t){requestAnimationFrame(loop);if(!st.offsetParent)return;bAnimStep(t||0);ctl.update();R.render(S,C)})()}
@@ -1223,7 +1228,7 @@ for(const [id,md] of [['biso','iso'],['bghost','ghost']])bEl(id).addEventListene
    每次切換都從備份的原始站姿重算，不會累積誤差。 */
 let BSKIN=null,BSKINP=null;
 function bSkinLoad(){if(BSKINP)return BSKINP;
- BSKINP=fetch('./models/bodyskin.json').then(r=>r.json()).then(async d=>{
+ BSKINP=mmGet('./models/bodyskin.json?v=03c11fc0').then(a=>JSON.parse(new TextDecoder().decode(a))).then(async d=>{
   const bin=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));
   const raw=new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   let n=0;for(const m of d.meshes)n+=m[2];
@@ -1242,7 +1247,7 @@ function bSkinMats(d,pose){const T=B.T;const M={},J=d.J;
  return d.bones.map(b=>M[b].elements)}
 function bPoseApply(key){
  if(!B||!B.parts)return true;const T=B.T;
- if(key&&!BSKIN){bSkinLoad().then(()=>{if(B.cp)bCompound(B.cp,B.cprow,B.cpitem)}).catch(e=>{bEl('bmsg').textContent='姿勢資料載入失敗：'+e.message});return false}
+ if(key&&!BSKIN){bSkinLoad().then(()=>{if(B.cp)bCompound(B.cp,B.cprow,B.cpitem)}).catch(e=>{mmFailMsg(bEl('bmsg'),'姿勢資料',e)});return false}
  const want=key&&BSKIN.d.poses[key]?key:null;
  if((B.poseKey||null)===want)return true;
  if(B.anim){B.anim.on=false;bAnimReset()}
