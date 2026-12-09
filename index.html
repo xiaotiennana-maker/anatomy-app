@@ -121,7 +121,7 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
         <button class="ob" id="clearBtn" aria-pressed="false">清除</button>
       </div>
       <div class="rail" aria-label="選關節與動作">
-        <div class="rfoot rtop"><div class="mlegend"><span><i class="mdot pm"></i>主動</span><span><i class="mdot as"></i>協同</span><span><i class="mdot an"></i>拮抗</span><span><i class="mdot bn"></i>骨頭</span></div><button class="ob tog" id="santa" type="button" aria-pressed="false">顯示拮抗肌</button><button class="ob tog arr" id="sarrow" type="button" aria-pressed="false" disabled>拉力線</button></div>
+        <div class="rfoot rtop"><div class="mlegend"><span><i class="mdot pm"></i>主動</span><span><i class="mdot as"></i>協同</span><span><i class="mdot an"></i>拮抗</span><span><i class="mdot bn"></i>骨頭</span><span><i class="mdot" style="background:#dbec55;box-shadow:0 0 0 1px #9aa840 inset"></i>點選</span></div><button class="ob tog" id="santa" type="button" aria-pressed="false">顯示拮抗肌</button><button class="ob tog arr" id="sarrow" type="button" aria-pressed="false" disabled>拉力線</button></div>
         <div class="rlab">關節</div><div id="jointChips" role="group" aria-label="關節"></div>
         <div class="rlab">動作</div><div id="moveChips" role="group" aria-label="動作"></div>
       </div>
@@ -627,7 +627,7 @@ function draw(){
  const any=hl.length||hl2.length;const selSh=selM?new Set(byId[selM].sh):null;
  for(const o of meshes){const m=o.material,b=o.userData.base,u=o.userData,s=u.shape;
   if(u.overlay){const on=hl.includes(s),on2=hl2.includes(s),sel=selSh&&selSh.has(s);
-   o.visible=!!(visible(s)&&(on||on2||sel));m.color.set(on?'#ff2410':on2?'#2d6dff':'#ffffff');m.opacity=jointMode?.3:(on||on2?.62:.45);continue}
+   o.visible=!!(visible(s)&&(on||on2||sel));m.color.set(sel?'#dbec55':on?'#ff2410':on2?'#2d6dff':'#ffffff');m.opacity=sel?.82:jointMode?.3:(on||on2?.62:.45);continue}
   m.color.copy(b.color);if(m.emissive)m.emissive.copy(b.emissive);m.emissiveIntensity=b.ei;m.opacity=b.op;m.transparent=b.tr;m.depthWrite=true;m.depthTest=true;o.renderOrder=0;
   const parts=u.whole||(s?[s]:[]);
   o.visible=!(parts.length&&!parts.some(visible));
@@ -637,7 +637,7 @@ function draw(){
   else if(jointMode&&partOn){m.transparent=true;m.opacity=.38;m.depthWrite=false}
   else if(any&&!partOn){m.transparent=true;m.opacity=.14;m.depthWrite=false}
   if(animMode){m.transparent=true;m.depthWrite=false;m.opacity=(on||on2||partOn)?.5:.12}
-  if(sel){m.emissive.lerp(WHITE,.35);m.emissiveIntensity=Math.max(m.emissiveIntensity,.45)}
+  if(sel){m.color.set('#dbec55');m.emissive.set('#a6b82a');m.emissiveIntensity=.4;m.transparent=false;m.opacity=1;m.depthWrite=true}
   m.needsUpdate=true}
  const need=[...hl,...hl2].filter(s=>!visible(s));
  lnote.innerHTML=need.length?`被隱藏的淺層肌肉：${[...new Set(need.map(k=>NAME[k]))].join('、')} <button class="chip" id="swapL">顯示全部</button>`:'';
@@ -892,15 +892,15 @@ async function bootBody(){if(B)return;B={};const msg=bEl('bmsg');
   const ld=new GL();ld.setMeshoptDecoder(MD);
   const g=await new Promise((ok,no)=>ld.parse(buf,'./models/',ok,no));
   g.scene.traverse(o=>{if(!o.isMesh)return;const ex=o.userData&&o.userData.name?o.userData:(o.parent&&o.parent.userData)||{};
-   const kind=ex.kind||'muscle';o.geometry.computeVertexNormals();o.material=MAT[kind].clone();if(kind==='muscle'){let h=0;for(const c of (ex.name||o.name).replace(/\.[lr].*$/,''))h=(h*31+c.charCodeAt(0))|0;const v=((h>>>0)%1000)/1000;o.userData.base=new T.Color().setHSL(.012+v*.018,.52+v*.1,.36+v*.08);o.material.color.copy(o.userData.base)}o.userData.info=bName(ex.name||o.name,kind);o.userData.kind=kind;o.userData.dep=kind==='bone'?0:bDep(ex.name||o.name);B.parts.push(o)});
+   const kind=ex.kind||'muscle';o.geometry.computeVertexNormals();o.material=MAT[kind].clone();if(kind==='muscle'){let h=0;for(const c of (ex.name||o.name).replace(/\.[lr].*$/,''))h=(h*31+c.charCodeAt(0))|0;const v=((h>>>0)%1000)/1000;o.userData.base=new T.Color().setHSL(.012+v*.018,.52+v*.1,.36+v*.08);o.material.color.copy(o.userData.base)}o.userData.info=bName(ex.name||o.name,kind);{const I=o.userData.info;o.updateWorldMatrix(true,false);o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld),c=bb.getCenter(new T.Vector3());const spans=bb.min.x<-.02&&bb.max.x>.02;if(Math.abs(c.x)>.02&&(I.side||!spans)&&!/^(sternum|manubrium|xiphoid)/.test(I.raw)){const s=c.x>0?'左':'右';if(s!==I.side){I.sideFix=I.side||'無';I.side=s}}}o.userData.kind=kind;o.userData.dep=kind==='bone'?0:bDep(ex.name||o.name);B.parts.push(o)});
   S.add(g.scene);bPrepAnim();msg.textContent='';try{if(!localStorage.getItem('mm_hint'))bEl('bhint').hidden=false}catch(e){bEl('bhint').hidden=false}bView('front',true);if(B.pending){const f=B.pending;B.pending=null;f()}}
  catch(e){msg.textContent='全身模型載入失敗：'+(e&&e.message||e);return}
  let down=null;R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];bHintOff()});
  R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;bPick(e)});
  (function loop(t){requestAnimationFrame(loop);if(!st.offsetParent)return;bAnimStep(t||0);ctl.update();R.render(S,C)})()}
 const BV={front:[0,1,1],back:[0,1,-1],side:[1,1,0]};
-function bView(v,now){if(!B||!B.C)return;B.lastView=v;document.querySelectorAll('[data-bview]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bview===v));
- const d=BV[v],t=B.ctl.target,a=B.C.aspect||1,F=B.frame||{h:1.75,w:.8},tn=Math.tan(15*Math.PI/180),rwf=Math.max(.5,1-((bEl('bstage').querySelector('.rail')?.offsetWidth||0)+8)/(bEl('bstage').clientWidth||1)),dist=Math.max(F.h/2*1.1/tn,F.w/2*1.06/(tn*a*rwf));const to=new B.T.Vector3(d[0],0,d[2]).normalize().multiplyScalar(dist).add(new B.T.Vector3(t.x,t.y+0.05,t.z));
+function bView(v,now){if(!B||!B.C||B.keepView)return;B.lastView=v;document.querySelectorAll('[data-bview]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bview===v));
+ let d=[BV[v][0],0,BV[v][2]];if(B.poseRot){const w=new B.T.Vector3(d[0],0,d[2]).applyMatrix4(B.poseRot);d=[w.x,w.y,w.z]}const t=B.ctl.target,a=B.C.aspect||1,F=B.frame||{h:1.75,w:.8},tn=Math.tan(15*Math.PI/180),rwf=Math.max(.5,1-((bEl('bstage').querySelector('.rail')?.offsetWidth||0)+8)/(bEl('bstage').clientWidth||1)),dist=Math.max(F.h/2*1.1/tn,F.w/2*1.06/(tn*a*rwf));const to=new B.T.Vector3(d[0],d[1]||0,d[2]).normalize().multiplyScalar(dist).add(new B.T.Vector3(t.x,t.y+0.05,t.z));
  if(now){B.C.position.copy(to);return}const from=B.C.position.clone();let k=0;
  (function step(){k=Math.min(1,k+.06);const s=k*k*(3-2*k);B.C.position.lerpVectors(from,to,s);if(k<1)requestAnimationFrame(step)})()}
 /* 淺層／中層／深層：推論（依一般解剖分層，只分軀幹、背、肩、髖、大腿） */
@@ -918,7 +918,8 @@ function bPaint(){if(!B||!B.parts)return;const selK=B.sel&&B.sel.userData.kind==
   else if(o===B.sel||hs.has(o))m.color.set(o.userData.kind==='bone'?'#8fe39a':asst?'#ffc21a':'#e8140c');else if(anta)m.color.set('#2f7bff');else if(o.userData.base)m.color.copy(o.userData.base);else m.color.set(o.userData.kind==='bone'?'#e8dfcc':'#efeae0')}
  if(!B.sel||B.sel.userData.kind!=='muscle')B.bmode=null;if(B.bmode){const k=bGroupKey(B.sel);for(const o of B.parts){if(o.userData.kind==='bone'||!o.visible)continue;const m=o.material;if(bGroupKey(o)===k){m.transparent=false;m.opacity=1;m.depthWrite=true;m.color.set('#e8140c');m.emissive.set('#a00000');m.emissiveIntensity=.45;m.needsUpdate=true;continue}if(B.bmode==='iso')o.visible=false;else{m.transparent=true;m.opacity=.12;m.depthWrite=false;o.renderOrder=2;m.needsUpdate=true}}}{const ok=!!(B.sel&&B.sel.userData.kind==='muscle');for(const [id,md] of [['biso','iso'],['bghost','ghost']]){const b=bEl(id);if(b){b.disabled=!ok;b.setAttribute('aria-pressed',String(B.bmode===md))}}}bEl('bpeel').disabled=!B.sel||B.sel.userData.kind==='bone'&&B.layer==='bone';if(B.arrows)bArrows();if(!B.sel){const t=bEl('bname');if(t)t.innerHTML=''}}
 function bPick(e){const r=B.R.domElement.getBoundingClientRect();const p=new B.T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
- const rc=new B.T.Raycaster();rc.setFromCamera(p,B.C);const hit=rc.intersectObjects(B.parts.filter(o=>o.visible&&!(o.material.transparent&&o.material.opacity<.5)),false)[0];
+ const rc=new B.T.Raycaster();rc.setFromCamera(p,B.C);let hit=rc.intersectObjects(B.parts.filter(o=>o.visible&&!(o.material.transparent&&o.material.opacity<.5)),false)[0];
+ {const first=rc.intersectObjects(B.parts.filter(o=>o.visible),false)[0];if(first&&(!hit||hit.distance-first.distance>.15))hit=first}
  B.sel=hit?hit.object:null;B.hits=[];bPaint();bInfo()}
 function bLabel(i){return `${i.side?i.side+'側 ':''}${i.zh||i.en}`}
 function bInfo(){const box=bEl('binfo');{const t=bEl('bname'),i=B.sel&&B.sel.userData.info;if(t){t.classList.remove('open');if(!i)t.innerHTML='';else{const c=bCard(i);
@@ -939,7 +940,7 @@ document.querySelectorAll('[data-bview]').forEach(b=>b.addEventListener('click',
 bEl('barrow').addEventListener('click',e=>{if(!B||!B.parts)return;B.arrows=!B.arrows;e.currentTarget.setAttribute('aria-pressed',String(B.arrows));
  if(B.anim){if(B.arrows){B.anim.wasOn=B.anim.on;B.anim.on=false;bAnimReset()}else if(B.anim.wasOn){B.anim.on=true;B.anim.t0=performance.now()}const p=bEl('bplay');if(p)p.textContent=B.anim.on?'❚❚ 暫停動作':'▶ 播放動作'}
  bArrows()});
-bEl('banta').addEventListener('click',e=>{if(!B)return;B.anta=!B.anta;e.currentTarget.setAttribute('aria-pressed',String(B.anta));if(B.move&&B.parts){const v=BMV.find(x=>x.k===B.move);B.mant=bAntaSet(v);bPaint();bMoveOut(v)}else if(B.cp&&B.parts){bCompound(B.cp,B.cprow,B.cpitem);const av=CPD[B.cp].antaView;if(B.anta&&av&&B.cpitem==null)bView(av)}});
+bEl('banta').addEventListener('click',e=>{if(!B)return;B.anta=!B.anta;e.currentTarget.setAttribute('aria-pressed',String(B.anta));if(B.move&&B.parts){const v=BMV.find(x=>x.k===B.move);B.mant=bAntaSet(v);bPaint();bMoveOut(v)}else if(B.cp&&B.parts){B.keepView=true;try{bCompound(B.cp,B.cprow,B.cpitem)}finally{B.keepView=false}const av=CPD[B.cp].antaView;if(B.anta&&av&&B.cpitem==null)bView(av)}});
 document.querySelectorAll('[data-bdepth]').forEach(b=>b.addEventListener('click',()=>{if(!B||!B.parts)return;B.depth=+b.dataset.bdepth;
  document.querySelectorAll('[data-bdepth]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(B.sel&&!bVisible(B.sel)){B.sel=null;bInfo&&bInfo()}bPaint()}));
 document.querySelectorAll('[data-blayer]').forEach(b=>b.addEventListener('click',()=>{if(!B||!B.parts)return;B.layer=b.dataset.blayer;
@@ -1095,11 +1096,11 @@ CPD.sideplank={pose:true,pose3d:true,antaView:'front',n:'側棒式',en:'Vasistha
   '這裡不標「應該放鬆」的拮抗肌：書上同時寫了「斜方肌」要穩定肩胛帶、「斜方肌下段」要把肩膀帶離頸部，但沒寫上段要不要放鬆。模型上整條斜方肌都亮，是我把「斜方肌」對應成整條（推論）。',
   '旋轉肌群（棘上肌、棘下肌、小圓肌）在這個體式負責把肱骨頭穩在關節窩：這是書上說側棒式能訓練肩膀深層肌肉的原因。']};
 function bTgtTo(t1){const t0=B.ctl.target.clone();let k=0;(function st(){k=Math.min(1,k+.06);const s=k*k*(3-2*k);B.ctl.target.lerpVectors(t0,t1,s);if(k<1)requestAnimationFrame(st)})()}
-function bFocus(objs,v){const T=B.T;const bx=new T.Box3();objs.forEach(o=>bx.expandByObject(o));if(bx.isEmpty())return bView(v);
+function bFocus(objs,v){if(B.keepView)return;const T=B.T;const bx=new T.Box3();objs.forEach(o=>bx.expandByObject(o));if(bx.isEmpty())return bView(v);
  if(!B.home)B.home=B.ctl.target.clone();const c=bx.getCenter(new T.Vector3()),s=bx.getSize(new T.Vector3());
  const t0=B.ctl.target.clone(),t1=c.clone().sub(new T.Vector3(0,.05,0)),F0=B.frame;B.frame={h:Math.max(s.y,.32)*1.3,w:Math.max(v==='side'?s.z:s.x,.26)*1.3};
  B.ctl.target.copy(t1);bView(v);B.frame=F0;B.ctl.target.copy(t0);bTgtTo(t1)}
-function bUnfocus(){if(!B||!B.home)return false;const t1=B.home;B.home=null;const t0=B.ctl.target.clone();B.ctl.target.copy(t1);bView(B.lastView||'front');B.ctl.target.copy(t0);bTgtTo(t1);return true}
+function bUnfocus(){if(!B||!B.home||B.keepView)return false;const t1=B.home;B.home=null;const t0=B.ctl.target.clone();B.ctl.target.copy(t1);bView(B.lastView||'front');B.ctl.target.copy(t0);bTgtTo(t1);return true}
 function bPoseOut(key,row,item){const P=CPD[key];bPoseApply(P.pose3d?key:null);const pick=row==='all'?P.rows.map((_,i)=>i):[row];const one=row!=='all'&&item!=null?P.rows[row].items[item]:null;B.cpitem=one?item:null;
  for(const i of pick)P.rows[i].items.forEach((x,k)=>{if(one&&k!==item)return;for(const o of bMatch(x[2],null).filter(o=>!x[6]||!o.userData.info.side||o.userData.info.side===x[6])){if(x[4]==='str')B.mstr.add(o);else{B.mhits.add(o);if(x[4]==='cond')B.massist.add(o)}}});
  if(B.anta&&!one)P.rows.forEach(r=>r.items.forEach(x=>{if(x[4]==='str')for(const o of bMatch(x[2],null).filter(o=>!x[6]||!o.userData.info.side||o.userData.info.side===x[6]))if(!B.mhits.has(o))B.mstr.add(o)}));
@@ -1247,6 +1248,7 @@ function bPoseApply(key){
  if(B.anim){B.anim.on=false;bAnimReset()}
  if(B.poseKey){for(const o of B.parts){const g=o.geometry;if(g.userData.pos0){g.setAttribute('position',g.userData.pos0);if(g.userData.nor0)g.setAttribute('normal',g.userData.nor0);g.computeBoundingBox();g.computeBoundingSphere()}}
   if(B.frame0){B.frame=B.frame0;B.frame0=null}if(B.tgt0){B.ctl.target.copy(B.tgt0);B.tgt0=null}B.poseKey=null}
+ B.poseRot=null;
  if(!want){bPaint();return true}
  const {d,IX,WT}=BSKIN,pose=d.poses[want],Ms=bSkinMats(d,pose);
  if(d.meshes.length!==B.parts.length){console.warn('bodyskin 網格數不符');return true}
@@ -1266,6 +1268,7 @@ function bPoseApply(key){
   let best=0,bd=1e9;for(let g=-179;g<180;g+=.5){const r=g*Math.PI/180,c=Math.cos(r),s=Math.sin(r);let mf=1e9,mh=1e9,ma=1e9;
    for(const q of F)mf=Math.min(mf,yr(q,c,s));for(const q of H)mh=Math.min(mh,yr(q,c,s));for(const q of A)ma=Math.min(ma,yr(q,c,s));
    if(yr(head,c,s)<mf+.2)continue;const dd=Math.abs(mf-mh)+Math.max(0,Math.min(mf,mh)-ma)*3;if(dd<bd){bd=dd;best=r}}
+  B.poseRot=new T.Matrix4().makeRotationAxis(new T.Vector3(...ax),best);
   const R=new T.Matrix4().makeRotationAxis(new T.Vector3(...ax),best),C=new T.Matrix4().makeTranslation(...ctr).multiply(R).multiply(new T.Matrix4().makeTranslation(-ctr[0],-ctr[1],-ctr[2]));
   let miny=1e9;for(const [o,a] of all){if(!a)continue;for(let i=0;i<a.length;i+=3){v.set(a[i],a[i+1],a[i+2]).applyMatrix4(C);a[i]=v.x;a[i+1]=v.y;a[i+2]=v.z;if(v.y<miny)miny=v.y}}
   for(const [o,a] of all){if(!a)continue;for(let i=1;i<a.length;i+=3)a[i]-=miny}}
