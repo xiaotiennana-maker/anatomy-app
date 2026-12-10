@@ -1,4 +1,4 @@
-const V='mm-v48',MC='mm-models';
+const V='mm-v53',MC='mm-models';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'])));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==MC).map(k=>caches.delete(k)))));self.clients.claim()});
 /* 大模型（網址帶 ?v=內容雜湊）放在獨立快取 mm-models：換版不清掉；內容改了雜湊就變，會重新下載並刪掉舊的那份 */

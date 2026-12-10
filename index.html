@@ -131,7 +131,7 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
 .bbar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 #binfo .zh{font-size:20px;font-weight:700}
 #binfo .en{color:var(--mute)}
-#bmoveOut:empty{display:none}.cpphase{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.cpphase .ob[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#bmoveOut:empty{display:none}.bsolo{font-size:12px;padding:3px 10px;margin:4px 6px 0 0}.bnoi{display:inline-flex;align-items:center;gap:4px;color:var(--mute)}.bnoi i{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid #fff}.bnoi .dotO{background:#fff;border:3px solid #7b3fe4!important;width:7px!important;height:7px!important}.bnoi .dotI{background:#ff8a00;margin-left:6px}.cpphase{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.cpphase .ob[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <div class="bwrap"><div id="bstage">
   <div class="ovl-top">
@@ -256,7 +256,7 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
 <h3 style="margin-top:6px">三步上手</h3>
 <ol class="steps">
 <li><b>選動作看分工</b>（<b>圖譜</b>）：右邊選單挑 <b>Combo</b>（引體向上、單臂鎖臂、平板支撐、瑜伽體式），或單一關節 <b>Shoulder</b>（肩盂肱關節、肩胛骨）、<b>Spine</b>、<b>Hip</b>。出力的肌肉會變色；選肩膀動作時，肱骨或肩胛骨會標成綠色。所有動作（肩膀、脊柱、髖，以及 6 個 Combo）選取後都會自動循環播放；打開「拉力線」、點引體向上的階段鈕，或點體式裡的單一肌肉時，會停在發力定格，方便點選和看箭頭。左下角可以暫停／播放。</li>
-<li><b>剝開看深層與力線</b>：點一條肌肉，看起止點小卡；用下方「剝開這條／只看這條／其他半透明」看深層；打開「顯示拮抗肌」和「拉力線」看發力方向。</li>
+<li><b>點一條肌肉看發力方向</b>：點了的肌肉變成黃綠色，標出起點（空心點）、止點（實心點）和拉力箭頭；同一個動作的其他肌肉維持紅／黃／藍，其餘變淡。小卡上的「單獨顯示」只留這一條和骨頭。再點一次或點空白處就取消。用「剝開／只看／半透明」看深層；開「顯示拮抗肌」「拉力線」看整個動作的發力方向。</li>
 <li><b>查卡片與測驗</b>（<b>肌肉卡</b>／<b>主題</b>／<b>練習</b>）：在肌肉卡搜尋肌肉，按「在全身模型上看」會跳回圖譜亮起那一條；主題頁釐清動作迷思，最後用練習題驗收。</li>
 </ol>
 <h3>顏色與標籤圖例</h3>
@@ -654,23 +654,63 @@ const BD1=/trapezius|latissimus|deltoid|pectoralis_major|external_abdominal_obli
 function bDep(raw){return BD1.test(raw)?1:BD2.test(raw)?2:BD3.test(raw)?3:0}
 function bHintOff(){const h=bEl('bhint');if(h&&!h.hidden){h.hidden=true;try{localStorage.setItem('mm_hint','1')}catch(e){}}}
 function bVisible(o){const d=o.userData.dep||0;if(B.depth&&d&&d<=B.depth)return false;return !B.hidden.has(o)&&(B.layer==='all'||(B.layer==='muscle'?o.userData.kind!=='bone':o.userData.kind==='bone'))}
-function bPaint(){if(!B||!B.parts)return;const selK=B.sel&&B.sel.userData.kind==='muscle'?bGroupKey(B.sel):null;const hs=new Set([...B.hits,...B.mhits]);const dim=B.mhits.size>0||!!(B.mstr&&B.mstr.size);
+const SHXR={ss_add:/trapezius/,ss_elev:/trapezius/};
+/* 每塊肌肉依名稱給一點明度差（±7%），相鄰的同色肌肉才分得出邊界 */
+function bShade(o){const k=o.userData.info.zh||o.userData.info.raw;let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;return ((h%7)-3)*.024}
+/* 點選一條肌肉：標出起點（紫）、止點（橘）和這條的拉力箭頭（止點→起點）。拉力線已打開時，箭頭由 bArrows 畫，這裡只畫兩個點 */
+function bSelMark(){const T=B.T;if(B.selG){B.S.remove(B.selG);B.selG.traverse(m=>{if(m.geometry)m.geometry.dispose()});B.selG=null}
+ if(B.selOut){for(const m of B.selOut)m.parent&&m.parent.remove(m);B.selOut=null}
+ if(!B.sel||B.sel.userData.kind!=='muscle')return;const k=bGroupKey(B.sel),sd=B.sel.userData.info.side;
+ const ms=B.parts.filter(o=>o.userData.kind==='muscle'&&o.visible&&bGroupKey(o)===k&&o.userData.info.side===sd);if(!ms.length)return;
+ // 選中的那一條加深色描邊：共用同一個網格，在著色器裡沿法線往外推 4 mm、只畫背面（動畫時也會跟著動）
+ if(!B.outMat){B.outMat=new T.MeshBasicMaterial({color:'#2a1606',side:T.BackSide});B.outMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*0.004;')}}
+ B.selOut=[];if(B.dimNow)for(const o of ms){const sh=new T.Mesh(o.geometry,B.outMat);sh.renderOrder=-1;sh.raycast=()=>{};o.add(sh);B.selOut.push(sh)}
+ const r=bArrowFor(ms,'card',B.sel.userData.info);if(!r)return;const[ins,ori]=r;const g=new T.Group();
+ const dot=(p,c)=>{const m=new T.Mesh(new T.SphereGeometry(.013,18,12),new T.MeshBasicMaterial({color:c,depthTest:false,transparent:true}));m.position.copy(p);m.renderOrder=40;g.add(m);
+  const ring=new T.Mesh(new T.SphereGeometry(.018,18,12),new T.MeshBasicMaterial({color:'#ffffff',depthTest:false,transparent:true,opacity:.85}));ring.position.copy(p);ring.renderOrder=39;g.add(ring)};
+ // 起點＝空心（紫圈白心），止點＝實心（橘）
+ {const a=new T.Mesh(new T.SphereGeometry(.017,18,12),new T.MeshBasicMaterial({color:'#7b3fe4',depthTest:false,transparent:true}));a.position.copy(ori);a.renderOrder=42;g.add(a);
+  const b=new T.Mesh(new T.SphereGeometry(.0105,18,12),new T.MeshBasicMaterial({color:'#ffffff',depthTest:false,transparent:true}));b.position.copy(ori);b.renderOrder=43;g.add(b)}
+ dot(ins,'#ff8a00');
+ if(!B.arrows){const d=ori.clone().sub(ins);const L=d.length();if(L>.03){d.normalize();const mat=new T.MeshBasicMaterial({color:'#3b2415',depthTest:false,transparent:true,opacity:.96});const a=new T.Group();
+  const sh=new T.Mesh(new T.CylinderGeometry(.0035,.0035,L*.84,10),mat);sh.position.y=L*.42;sh.renderOrder=41;a.add(sh);const hd=new T.Mesh(new T.ConeGeometry(.011,Math.min(L*.16,.06),16),mat);hd.position.y=L-Math.min(L*.16,.06)/2;hd.renderOrder=41;a.add(hd);
+  a.position.copy(ins);a.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);g.add(a)}}
+ B.selG=g;B.S.add(g)}
+function bPaint(){if(!B||!B.parts)return;const selK=B.sel&&B.sel.userData.kind==='muscle'?bGroupKey(B.sel):null;const hs=new Set([...B.hits,...B.mhits]);const dim=B.mhits.size>0||!!(B.mstr&&B.mstr.size);B.dimNow=dim;
  for(const o of B.parts){o.visible=bVisible(o);const m=o.material;const on=o===B.sel||hs.has(o);
-  const anta=dim&&!on&&((B.anta&&B.mant&&B.mant.has(o))||(B.mstr&&B.mstr.has(o)))&&!B.hits.length;const ghost=dim&&!on&&!anta&&o.userData.kind!=='bone';const asst=!ghost&&o!==B.sel&&B.massist&&B.massist.has(o)&&!B.hits.length;const tr=ghost||asst||anta;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.opacity=ghost?.13:asst?.85:anta?.6:1;m.depthWrite=!tr;o.renderOrder=ghost?2:asst?1:0;
+  const anta=dim&&!on&&((B.anta&&B.mant&&B.mant.has(o))||(B.mstr&&B.mstr.has(o)))&&!B.hits.length;const ghost=dim&&!on&&!anta&&o.userData.kind!=='bone';const asst=!ghost&&o!==B.sel&&B.massist&&B.massist.has(o)&&!B.hits.length;const tr=ghost||asst||anta;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.opacity=ghost?.14:asst?.85:anta?.6:1;m.depthWrite=!tr;o.renderOrder=ghost?2:asst?1:0;
   const xray=on&&o.userData.kind==='bone'&&B.move&&/^(gh|ss)_/.test(B.move);if(m.depthTest!==!xray){m.depthTest=!xray;m.needsUpdate=true}if(xray){if(!m.transparent){m.transparent=true;m.needsUpdate=true}m.opacity=.55;m.depthWrite=false;o.renderOrder=5}
   m.emissive.set(on?(asst?'#c08a00':o.userData.kind==='bone'?'#2fa84a':'#a00000'):'#000000');m.emissiveIntensity=on?(asst?.35:.45):0;
-  const pick=dim&&B.sel&&B.sel.userData.kind==='muscle'&&o.userData.kind==='muscle'&&(o===B.sel||(bGroupKey(o)===selK&&o.userData.info.side===B.sel.userData.info.side));if(pick){m.color.set('#dbec55');m.emissive.set('#a6b82a');m.emissiveIntensity=.4;if(m.transparent){m.transparent=false;m.needsUpdate=true}m.opacity=1;m.depthWrite=true}
-  else if(o===B.sel||hs.has(o))m.color.set(o.userData.kind==='bone'?'#8fe39a':asst?'#ffc21a':'#e8140c');else if(anta)m.color.set('#2f7bff');else if(o.userData.base)m.color.copy(o.userData.base);else m.color.set(o.userData.kind==='bone'?'#e8dfcc':'#efeae0')}
- if(!B.sel||B.sel.userData.kind!=='muscle')B.bmode=null;if(B.bmode){const k=bGroupKey(B.sel);for(const o of B.parts){if(o.userData.kind==='bone'||!o.visible)continue;const m=o.material;if(bGroupKey(o)===k){m.transparent=false;m.opacity=1;m.depthWrite=true;m.color.set('#e8140c');m.emissive.set('#a00000');m.emissiveIntensity=.45;m.needsUpdate=true;continue}if(B.bmode==='iso')o.visible=false;else{m.transparent=true;m.opacity=.12;m.depthWrite=false;o.renderOrder=2;m.needsUpdate=true}}}{const ok=!!(B.sel&&B.sel.userData.kind==='muscle');for(const [id,md] of [['biso','iso'],['bghost','ghost']]){const b=bEl(id);if(b){b.disabled=!ok;b.setAttribute('aria-pressed',String(B.bmode===md))}}}bEl('bpeel').disabled=!B.sel||B.sel.userData.kind==='bone'&&B.layer==='bone';if(B.arrows)bArrows();if(!B.sel){const t=bEl('bname');if(t)t.innerHTML=''}}
+  const pick=dim&&B.sel&&B.sel.userData.kind==='muscle'&&o.userData.kind==='muscle'&&(o===B.sel||(bGroupKey(o)===selK&&o.userData.info.side===B.sel.userData.info.side));
+  // 深層主動肌被同樣亮著的斜方肌蓋住時（內收、上提），把斜方肌改成半透明
+  if(on&&!pick&&!selK&&o.userData.kind==='muscle'&&B.move&&SHXR[B.move]&&SHXR[B.move].test(o.userData.info.raw)){if(!m.transparent){m.transparent=true;m.needsUpdate=true}m.opacity=.42;m.depthWrite=false;o.renderOrder=3}
+  // 聚焦模式：點了一條肌肉後，其他亮著的紅／黃肌肉降到 20%
+  if(selK&&dim&&!pick&&o.userData.kind==='muscle'&&(hs.has(o)||anta)){if(!m.transparent){m.transparent=true;m.needsUpdate=true}m.opacity=.75}if(pick){m.color.set('#dbec55');m.emissive.set('#7d8a1f');m.emissiveIntensity=.18;if(m.transparent){m.transparent=false;m.needsUpdate=true}m.opacity=1;m.depthWrite=true}
+  else if(o===B.sel||hs.has(o)){m.color.set(o.userData.kind==='bone'?'#8fe39a':asst?'#ffc21a':'#e8140c');if(o.userData.kind==='muscle')m.color.offsetHSL(0,0,bShade(o))}else if(anta){m.color.set('#2f7bff');m.color.offsetHSL(0,0,bShade(o))}else if(o.userData.base)m.color.copy(o.userData.base);else m.color.set(o.userData.kind==='bone'?'#e8dfcc':'#efeae0')}
+ if(!B.sel||B.sel.userData.kind!=='muscle')B.bmode=null;if(B.bmode){const k=bGroupKey(B.sel);for(const o of B.parts){if(o.userData.kind==='bone'||!o.visible)continue;const m=o.material;if(bGroupKey(o)===k){m.transparent=false;m.opacity=1;m.depthWrite=true;m.color.set('#e8140c');m.emissive.set('#a00000');m.emissiveIntensity=.45;m.needsUpdate=true;continue}if(B.bmode==='iso')o.visible=false;else{m.transparent=true;m.opacity=.12;m.depthWrite=false;o.renderOrder=2;m.needsUpdate=true}}}{const ok=!!(B.sel&&B.sel.userData.kind==='muscle');for(const [id,md] of [['biso','iso'],['bghost','ghost']]){const b=bEl(id);if(b){b.disabled=!ok;b.setAttribute('aria-pressed',String(B.bmode===md))}}}bEl('bpeel').disabled=!B.sel||B.sel.userData.kind==='bone'&&B.layer==='bone';bLayer(dim);if(B.arrows)bArrows();bSelMark();if(!B.sel){const t=bEl('bname');if(t)t.innerHTML=''}}
+/* 繪製順序（淡化模式）：亮著的肌肉 → 背景肌肉只寫深度 → 骨頭（被背景肌肉蓋住的地方不畫）→ 背景肌肉顏色。
+   這樣透過半透明肌肉看得到深層的亮色肌肉，但看不到包在肌肉裡的骨頭。 */
+function bLayer(dim){
+ // 背景肌肉回到通透的 0.14、不寫深度（深層肌肉與骨頭都透得出來）；同動作參與肌群 0.75 寫深度、先畫，維持層次
+ for(const o of B.parts){const m=o.material,k=o.userData.kind;
+  if(k==='bone'){if(m.depthTest&&m.transparent&&m.opacity===1){m.transparent=false;m.needsUpdate=true;o.renderOrder=0}continue}
+  const bg=m.transparent&&m.opacity<.5;
+  if(dim&&m.transparent&&!bg){m.depthWrite=true;o.renderOrder=-3}
+  if(bg){m.depthWrite=false;if(dim)o.renderOrder=2}
+  if(o.userData.pp)o.userData.pp.visible=false}}
 function bPick(e){bFreshBounds();const r=B.R.domElement.getBoundingClientRect();const p=new B.T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
  const rc=new B.T.Raycaster();rc.setFromCamera(p,B.C);const hits=rc.intersectObjects(B.parts.filter(o=>o.visible),false);let hit=hits[0];
  // 規則：先選滑鼠最先碰到的東西；只有最先碰到的是半透明（淡化）肌肉、而且後面有「亮著的」主動／協同／拮抗肌時，才穿過去選那條亮著的肌肉
  const ghost=o=>o.material.transparent&&o.material.opacity<.5,lit=o=>o.userData.kind==='muscle'&&(B.mhits.has(o)||B.massist.has(o)||B.mstr.has(o)||(B.anta&&B.mant.has(o)));
  if(hit&&ghost(hit.object)&&hit.object.userData.kind==='muscle'){const deep=hits.find(h=>!ghost(h.object)&&lit(h.object));if(deep)hit=deep}
- B.sel=hit?hit.object:null;B.hits=[];bPaint();bInfo()}
+ const prev=B.sel;let ns=hit?hit.object:null;if(ns&&prev&&ns.userData.kind==='muscle'&&bGroupKey(ns)===bGroupKey(prev)&&ns.userData.info.side===prev.userData.info.side)ns=null;
+ if(ns!==prev&&B.bmode&&(!ns||!prev||bGroupKey(ns)!==bGroupKey(prev)))B.bmode=null;
+ B.sel=ns;B.hits=[];if(ns&&ns.userData.kind==='muscle'&&B.anim&&B.anim.on){B.anim.on=false;B.anim.wasOn=false;bAnimReset();const pb=bEl('bplay');if(pb)pb.textContent='▶ 播放動作'}
+ bPaint();bInfo()}
 function bLabel(i){return `${i.side?i.side+'側 ':''}${i.zh||i.en}`}
 function bInfo(){const box=bEl('binfo');{const t=bEl('bname'),i=B.sel&&B.sel.userData.info;if(t){t.classList.remove('open');if(!i)t.innerHTML='';else{const c=bCard(i);
- t.innerHTML=`<button class="bnhead" type="button">${esc(i.zh||'')}${i.side?'（'+esc(i.side)+'側）':''} <span class="en">${esc(i.en)}</span>${c?' <span class="caret">▸</span>':''}</button>`+(c?`<div class="mini"><dl class="aoin"><dt>A</dt><dd>${c.A.map(a=>`<div>${esc(a)}</div>`).join('')}</dd><dt>O</dt><dd>${esc(c.O)}</dd><dt>I</dt><dd>${esc(c.I)}</dd></dl><div class="small"><span class="tag t-fact">書上</span> ${esc(c.src||'')}</div><button class="ob" type="button" data-full>看完整肌肉卡</button></div>`:'');
+ t.innerHTML=`<button class="bnhead" type="button">${esc(i.zh||'')}${i.side?'（'+esc(i.side)+'側）':''} <span class="en">${esc(i.en)}</span>${c?' <span class="caret">▸</span>':''}</button>`+(B.sel.userData.kind==='muscle'?`<button class="ob bsolo" type="button" aria-pressed="${B.bmode==='iso'}">${B.bmode==='iso'?'取消單獨顯示':'單獨顯示'}</button><span class="small bnoi"><i class="dotO"></i>起點 <i class="dotI"></i>止點</span>`:'')+(c?`<div class="mini"><dl class="aoin"><dt>A</dt><dd>${c.A.map(a=>`<div>${esc(a)}</div>`).join('')}</dd><dt>O</dt><dd>${esc(c.O)}</dd><dt>I</dt><dd>${esc(c.I)}</dd></dl><div class="small"><span class="tag t-fact">書上</span> ${esc(c.src||'')}</div><button class="ob" type="button" data-full>看完整肌肉卡</button></div>`:'');
+ {const sb=t.querySelector('.bsolo');if(sb)sb.addEventListener('click',e=>{e.stopPropagation();B.bmode=B.bmode==='iso'?null:'iso';bPaint();sb.setAttribute('aria-pressed',String(B.bmode==='iso'));sb.textContent=B.bmode==='iso'?'取消單獨顯示':'單獨顯示'})}
  if(c){t.querySelector('.bnhead').addEventListener('click',()=>t.classList.toggle('open'));t.querySelector('[data-full]').addEventListener('click',()=>bGoCard(c))}}}}if(!B.sel){box.innerHTML='<p class="small">沒有點到東西。點模型上的肌肉或骨頭試試看。</p>';return}
  const i=B.sel.userData.info;const card=bCard(i);
  box.innerHTML=`<div class="zh">${esc(i.zh||i.en)} ${i.zh&&i.kind!=='tendon'?`<span class="tag ${i.book?'t-fact':'t-chk'}">${i.book?'書上':'待核對'}</span>`:''}</div>
@@ -727,7 +767,7 @@ const CPZ={trap_u:'ascending part of trapezius',trap_m:'transverse part of trape
 /* 肩膀動作（原本「肩膀」分頁）：書上清單 MV 轉成全身模型的比對；只亮右側，並把肱骨／肩胛骨標綠 */
 (function(){const BK=['trap_u','trap_m','trap_l','levator','rhomboid','supra','infra','tminor','tmajor','lat','delt_p','triceps_long','triceps_oth'],FR=['pec_u','pec_l','pecmin','serratus','delt_a','biceps','coraco','subscap'];
  for(const v of MV){const ids=v.L.flatMap(x=>x[2]);const b=ids.filter(s=>BK.includes(s)).length,f=ids.filter(s=>FR.includes(s)).length;
-  BMV.push({k:v.k,j:v.j,grp:'肩膀',sh:true,jen:JEN[v.j],n:v.n,a:v.a,en:MEN[v.k],src:v.src,note:v.note,view:{gh_flex:'side',gh_ext:'side'}[v.k]||(f>b?'front':b>f?'back':'side'),side:'R',bone:v.j===GH?'humerus':'scapula',
+  BMV.push({k:v.k,j:v.j,grp:'肩膀',sh:true,jen:JEN[v.j],n:v.n,a:v.a,en:MEN[v.k],src:v.src,note:v.note,view:{gh_flex:'side',gh_ext:'side',ss_dep:'back',ss_add:'back',ss_elev:'back',ss_down:'back',ss_abd:'side',ss_up:'side'}[v.k]||(f>b?'front':b>f?'back':'side'),side:'R',bone:v.j===GH?'humerus':'scapula',
    L:v.L.map(x=>{const rh=x[0]==='rhomboid';return [rh?x[1]:(byId[x[0]]?byId[x[0]].n:x[0]),rh?'':x[1],x[0],rh?(x[1]==='大菱形肌'?'^rhomboid major':'^rhomboid minor'):x[2].map(k=>CPZ[k]).join('|')]})})}
  for(const m of M)if(!m.z&&m.sh&&m.sh.length)m.z=m.sh.map(k=>CPZ[k]).join('|');if(typeof renderGrid==='function')renderGrid()})();
 function bGoto(a,c){location.hash='body';const go=()=>{const o=bOpp(BMV.find(x=>x.k===a));if(c&&o&&o.v.k===c){B.anta=true;bEl('banta').setAttribute('aria-pressed','true');bSetMove(a)}else bSetMove(a,c)};
@@ -757,7 +797,7 @@ CPD.plank={n:'平板支撐',en:'Plank',sub:'高位平板（手掌撐地）・等
  <li><b>腹直肌、腹橫肌</b>：腹直肌在肌肉卡上會「往後傾斜骨盆」，正好對抗腰往下塌時的骨盆前傾；腹橫肌負責「縮腹」。</li>
  <li><b>臀大肌、股四頭肌</b>：一個撐住髖、一個把膝蓋打直，讓肩、髖、腳踝連成一直線。</li></ul>
  <p class="small" style="color:var(--mute)">這個姿勢的手掌要平貼地面、手指朝前，需要前臂旋前；模型的橈骨和尺骨是同一塊骨架，所以是用上臂內旋＋整段前臂旋轉近似，手肘的方向不完全準確。</p>`};
-CPD.lockoff={n:'單臂鎖臂',en:'One-arm Lock-off',sub:'右手抓點、手肘約 90° 鎖定・等長收縮',poseKey:'lockoff',view:'q34r',side:'R',rows:[
+CPD.lockoff={n:'單臂鎖臂',en:'One-arm Lock-off',sub:'右手抓點、手肘約 90° 鎖定・等長收縮（動畫：直臂懸吊 ↔ 拉起鎖定；暫停時停在鎖定姿勢）',poseKey:'lockoff',view:'q34r',side:'R',rows:[
  {j:'盂肱關節（右）',jen:'Glenohumeral',acts:['gh_ext','gh_add'],type:'等長（鎖定）',side:'R'},
  {j:'肘關節（右）',jen:'Elbow',elbow:true,type:'等長（約 90°）',side:'R'},
  {j:'肩胛胸廓關節（右）',jen:'Scapulothoracic',acts:['ss_dep','ss_add'],type:'等長',side:'R'}],
@@ -820,7 +860,7 @@ function bCompound(key,row,item){if(!B||!B.parts){if(B)B.pending=()=>bCompound(k
    item: [名稱, 書上作用（改寫）, 模型比對, 對應推論?, 類別(0=啟動 紅, 'cond'=協同或有條件 黃, 'str'=書上說被伸展 藍), 視角] */
 const PER='^(iliocostalis|longissimus|spinalis) ',PABS='^(rectus abdominis|external abdominal oblique|internal abdominal oblique|transversus abdominis)',
  PTRI='^(lateral head of triceps brachii muscle|long head of biceps brachii muscle|medial head of biceps brachii muscle)',PHAM='^(semitendinosus|semimembranosus|long head of biceps femoris|short head of biceps femoris)';
-CPD.tadasana={pose:true,pose3d:true,posed:true,n:'山式',en:'Tadasana',src:'p.92–93',relax:{row:2,nm:'斜方肌上段、提肩胛肌',z:'^(ascending part of trapezius|levator scapulae)',why:'書上要斜方肌下段把肩膀往下拉（肩胛下壓）；反方向的上提（聳肩）由它們負責'},
+CPD.tadasana={pose:true,pose3d:true,posed:true,n:'山式',en:'Tadasana',sub:'雙腳併攏山式（大腳趾球與腳跟相靠）',src:'p.92–93',relax:{row:2,nm:'斜方肌上段、提肩胛肌',z:'^(ascending part of trapezius|levator scapulae)',why:'書上要斜方肌下段把肩膀往下拉（肩胛下壓）；反方向的上提（聳肩）由它們負責'},
 rows:[
  {j:'骨盆與雙腳',jen:'Pelvis & feet',view:'front',pairs:[['腰大肌','屈髖','臀大肌','伸髖']],items:[
   ['腰大肌','屈曲大腿，和臀肌互相平衡，讓骨盆保持端正','^psoas',0,0,'front'],
@@ -899,7 +939,7 @@ function bPoseOut(key,row,item){const P=CPD[key];bPoseApply(P.pose3d?key:null);b
  if(one){B.sel=[...B.mhits,...B.mstr][0]||null;bPaint();bInfo();bFocus([...B.mhits,...B.mstr],one[5])}else{const v=row==='all'?(P.allView||'front'):P.rows[row].view;if(B.home){B.lastView=v;bUnfocus()}else bView(v)}
  const hasY=P.rows.some(r=>r.items.some(x=>x[4]==='cond')),hasB=P.rows.some(r=>r.items.some(x=>x[4]==='str'));
  const out=bEl('bmoveOut');
- out.innerHTML=`<h3>${esc(P.n)}</h3><div class="en" style="color:var(--mute);margin:-4px 0 4px">${esc(P.en)}・${P.pose3d?'模型擺出這個體式（骨架＋平滑蒙皮；關節角度是推論的典型值）':'模型是站姿，沒有擺出這個體式'}</div>
+ out.innerHTML=`<h3>${esc(P.n)}</h3><div class="en" style="color:var(--mute);margin:-4px 0 4px">${esc(P.en)}${P.sub?'・'+esc(P.sub):''}・${P.pose3d?'模型擺出這個體式（骨架＋平滑蒙皮；關節角度是推論的典型值）':'模型是站姿，沒有擺出這個體式'}</div>
  <p class="small"><span class="tag t-fact">書上</span> 肌肉清單和作用來自雷隆《瑜伽3D解剖書 II 動作篇》${esc(P.src)}的「協同／活化」，用我的話改寫。這是瑜伽老師的體式指導：寫的是練習時<b>要主動啟動</b>的肌肉，多半是解剖推理，不是肌電圖量測。</p>
  <div class="cptab" role="table">${P.rows.map((r,i)=>`<button class="cprow pose${row===i?' on':''}" data-row="${i}" role="row"><div class="cpj"><b>${esc(r.j)}</b><span class="small en">${esc(r.jen)}</span></div>
   <div class="cpm">${r.items.map((x,k)=>`<span class="cpm1${row===i&&B.cpitem===k?' on':''}" data-item="${i}-${k}" role="button" tabindex="0"><i class="mdot ${x[4]==='cond'?'as':x[4]==='str'?'an':'pm'}"></i><b>${esc(x[0])}</b><small>：${x[1]}</small>${x[3]?' <span class="tag t-inf">對應推論</span>':''}</span>`).join('')}
@@ -915,7 +955,7 @@ function bPoseOut(key,row,item){const P=CPD[key];bPoseApply(P.pose3d?key:null);b
  out.querySelectorAll('[data-item]').forEach(x=>{const go=e=>{e.stopPropagation();const[a,b]=x.dataset.item.split('-').map(Number);bCompound(key,a,row===a&&B.cpitem===b?null:b)};x.addEventListener('click',go);x.addEventListener('keydown',e=>{if(e.key==='Enter')go(e)})});
  const ca=bEl('cpall');if(ca)ca.addEventListener('click',()=>bCompound(key,'all'))}
 /* 拉力線（全身）：方向依書上起止點或動作中會動的一端；兩端位置由模型形狀估計（推論） */
-const BIB=[[/股骨|大轉子|小轉子|臀肌粗隆|髂脛束|粗線|轉子/,/femur/],[/脛骨|鵝足/,/tibia/],[/腓骨/,/fibula/],[/肱骨|結節間溝|三角肌粗隆/,/humerus/],[/肋骨|肋軟骨|胸骨|劍突/,/rib|sternum|xiphoid/],[/肩胛/,/scapula/],[/鎖骨/,/clavicle/],[/顳骨|乳突|枕骨|項線|頭骨/,/temporal|occipital/],[/棘突|橫突|椎/,/vertebra/],[/恥骨/,/pubi/]];
+const BIB=[[/股骨|大轉子|小轉子|臀肌粗隆|髂脛束|粗線|轉子/,/femur/],[/脛骨|鵝足/,/tibia/],[/腓骨/,/fibula/],[/肱骨|結節間溝|三角肌粗隆/,/humerus/],[/肋骨|肋軟骨|胸骨|劍突/,/rib|sternum|xiphoid/],[/肩胛/,/scapula/],[/鎖骨/,/clavicle/],[/顳骨|乳突|枕骨|項線|頭骨/,/temporal|occipital/],[/棘突|橫突|椎/,/vertebra/],[/恥骨/,/pubi/],[/尺骨|鷹嘴/,/^ulna/],[/橈骨/,/^radius/],[/髂嵴|髂骨/,/^hip bone/]];
 function bBoneC(re,side){const T=B.T;const bx=new T.Box3(),c=new T.Vector3();let n=0;const acc=new T.Vector3();
  for(const o of B.parts){if(o.userData.kind!=='bone'||!re.test(o.userData.info.raw))continue;if(side&&o.userData.info.side&&o.userData.info.side!==side)continue;bx.setFromObject(o);bx.getCenter(c);acc.add(c);n++}return n?acc.divideScalar(n):null}
 function bArrowFor(ms,mode,info){const T=B.T;const P=[];const v=new T.Vector3();
@@ -1041,7 +1081,7 @@ for(const [id,md] of [['biso','iso'],['bghost','ghost']])bEl(id).addEventListene
    每次切換都從備份的原始站姿重算，不會累積誤差。 */
 let BSKIN=null,BSKINP=null;
 function bSkinLoad(){if(BSKINP)return BSKINP;
- BSKINP=mmGet('./models/bodyskin.json?v=620d372a').then(a=>JSON.parse(new TextDecoder().decode(a))).then(async d=>{
+ BSKINP=mmGet('./models/bodyskin.json?v=6b49e7f3').then(a=>JSON.parse(new TextDecoder().decode(a))).then(async d=>{
   const bin=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));
   const raw=new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   let n=0;for(const m of d.meshes)n+=m[2];
@@ -1212,11 +1252,11 @@ function bFreshBounds(){const L=[];if(B.canimOn&&B.canimP)L.push(...B.canimP.L.f
 <div id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT"><div class="box">
 <h2 id="introT">Muscle Map</h2><p class="small" style="margin:0">認識瑜伽和攀岩用到的肌肉</p>
 <ol>
-<li><b>選動作看分工</b>：在<b>圖譜</b>頁右邊選 <b>Combo</b>（引體向上、單臂鎖臂、平板支撐、瑜伽體式），或單一關節 <b>Shoulder</b>、<b>Spine</b>、<b>Hip</b>。拖曳轉動、兩指縮放。</li>
+<li><b>選動作看分工</b>：在<b>圖譜</b>頁右邊選 <b>Combo</b>（引體向上、單臂鎖臂、平板支撐、瑜伽體式），或單一關節 <b>Shoulder</b>、<b>Spine</b>、<b>Hip</b>。動作會自動循環播放，左下角可以暫停。拖曳轉動、兩指縮放。</li>
 <li><b>剝開看深層與力線</b>：點肌肉看小卡；用「剝開／只看／半透明」看深層；開「顯示拮抗肌」「拉力線」看發力方向。</li>
 <li><b>查卡片與測驗</b>：<b>肌肉卡</b>（搜尋後可跳回圖譜）、<b>主題</b>、<b>練習</b>。</li>
 </ol>
-<p class="small">顏色：紅＝主動、黃＝協同、藍＝拮抗（被拉長或應該放鬆）、綠＝骨頭、深咖啡色箭頭＝拉力線；藍色虛線＝拮抗肌的拉力方向（應放鬆或被拉長，不是要主動收縮）。完整說明在「說明」頁。</p>
+<p class="small">顏色：紅＝主動、黃＝協同、藍＝拮抗（被拉長或應該放鬆）、綠＝骨頭、黃綠＝你點選的肌肉、深咖啡色箭頭＝拉力線；藍色虛線＝拮抗肌的拉力方向（應放鬆或被拉長，不是要主動收縮）。完整說明在「說明」頁。</p>
 <p class="small">第一次打開要下載約 5 MB 的模型，請等一下。</p>
 <button class="go" type="button" id="introGo">開始使用</button></div></div>
 <script>(function(){const d=document.getElementById('intro');let seen=false;try{seen=!!localStorage.getItem('mm_intro')}catch(e){}
