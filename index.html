@@ -746,7 +746,7 @@ addEventListener('hashchange',bRoute);bRoute();
 /* 動作與協同肌 */
 function bMoveChips(){{const ab=bEl('banta');if(ab)ab.disabled=!(B&&(B.move||(B.cp&&(!CPD[B.cp].pose||B.cpanta))))}const box=bEl('bmoves');const mv=(B&&(B.move||B.cp))||'';if(mv!==(box.dataset.last||'')){box.dataset.last=mv;const cur=mv?((x=>x.grp||x.j)(BMV.find(v=>v.k===mv)||{})):(B&&B.cp?'複合':null);if(cur)box.dataset.grp=cur}const grp=box.dataset.grp||'脊柱';
  if(!box.dataset.built){box.dataset.built='1';const g=j=>BMV.filter(v=>v.j===j).map(v=>`<button class="rchip" data-bmove="${v.k}" data-j="${v.grp||v.j}">${esc(v.n.replace(/（.*$/,''))}<small>${esc(v.en.replace(/ to the right$/,' (R)').replace(/ \((internal|external)\)/,''))}</small></button>`).join('');
-  box.innerHTML=`<div class="bseg" role="tablist"><button type="button" data-grp="複合" class="combo">Combo<small>複合動作</small></button><button type="button" data-grp="肩膀" class="shl">Shoulder</button><button type="button" data-grp="脊柱">Spine</button><button type="button" data-grp="髖關節">Hip</button></div><div class="rlab" data-j="肩膀">肩盂肱關節</div>${g(GH)}<div class="rlab" data-j="肩膀">肩胛骨</div>${g(ST)}${g('脊柱')}${g('髖關節')}<button class="rchip cp" data-cp="pullup" data-j="複合">引體向上<small>Pull-up（向上）</small></button><button class="rchip cp" data-cp="tadasana" data-j="複合">山式<small>Tadasana</small></button><button class="rchip cp" data-cp="downdog" data-j="複合">下犬式<small>Downward Dog</small></button><button class="rchip cp" data-cp="sideplank" data-j="複合">側棒式<small>Side Plank</small></button><button class="rchip cp" data-cp="plank" data-j="複合">平板支撐<small>Plank</small></button><button class="rchip cp" data-cp="lockoff" data-j="複合">單臂鎖臂<small>Lock-off</small></button>`;
+  box.innerHTML=`<div class="bseg" role="tablist"><button type="button" data-grp="複合" class="combo">Combo<small>複合動作</small></button><button type="button" data-grp="肩膀" class="shl">Shoulder</button><button type="button" data-grp="脊柱">Spine</button><button type="button" data-grp="髖關節">Hip</button></div><div class="rlab" data-j="肩膀">肩盂肱關節</div>${g(GH)}<div class="rlab" data-j="肩膀">肩胛骨</div>${g(ST)}${g('脊柱')}${g('髖關節')}<button class="rchip cp" data-cp="pullup" data-j="複合">引體向上<small>Pull-up（向上）</small></button><button class="rchip cp" data-cp="tadasana" data-j="複合">山式<small>Tadasana</small></button><button class="rchip cp" data-cp="parsvottanasana" data-j="複合">加強側伸展式<small>Parsvottanasana</small></button><button class="rchip cp" data-cp="downdog" data-j="複合">下犬式<small>Downward Dog</small></button><button class="rchip cp" data-cp="sideplank" data-j="複合">側棒式<small>Side Plank</small></button><button class="rchip cp" data-cp="plank" data-j="複合">平板支撐<small>Plank</small></button><button class="rchip cp" data-cp="lockoff" data-j="複合">單臂鎖臂<small>Lock-off</small></button>`;
   box.querySelectorAll('[data-grp]').forEach(b=>b.addEventListener('click',()=>{box.dataset.grp=b.dataset.grp;bMoveChips()}));
   box.querySelectorAll('[data-bmove]').forEach(b=>b.addEventListener('click',()=>{bHintOff();bSetMove(b.dataset.bmove===(B&&B.move)?null:b.dataset.bmove)}));
   box.querySelectorAll('[data-cp]').forEach(b=>b.addEventListener('click',()=>{bHintOff();bCompound(B&&B.cp===b.dataset.cp?null:b.dataset.cp,CPD[b.dataset.cp].pose?0:'all')}))}
@@ -924,13 +924,34 @@ CPD.sideplank={pose:true,pose3d:true,antaView:'front',n:'側棒式',en:'Vasistha
   '「胸鎖部位的胸大肌」我對應成胸大肌的鎖骨部和胸肋部，這是推論。',
   '這裡不標「應該放鬆」的拮抗肌：書上同時寫了「斜方肌」要穩定肩胛帶、「斜方肌下段」要把肩膀帶離頸部，但沒寫上段要不要放鬆。模型上整條斜方肌都亮，是我把「斜方肌」對應成整條（推論）。',
   '旋轉肌群（棘上肌、棘下肌、小圓肌）在這個體式負責把肱骨頭穩在關節窩：這是書上說側棒式能訓練肩膀深層肌肉的原因。']};
+CPD.parsvottanasana={pose:true,pose3d:true,poseKey:'parsvo',allView:'side',antaView:'side',n:'加強側伸展式',en:'Parsvottanasana',sub:'左腳在前、右腳在後・背後合掌（動畫：直立分腿 ↔ 前彎合掌）',src:'p.96–97',rows:[
+ {j:'肩膀與手臂',jen:'Shoulders & arms',view:'side',items:[
+  ['胸大肌、肩胛下肌、大圓肌','一起把上臂骨往內轉（內旋），帶出背後合掌','^(clavicular head of pectoralis major|sternocostal head of pectoralis major|abdominal part of pectoralis major|subscapular muscle|teres major)',0,0,'back'],
+  ['棘下肌、小圓肌','上臂往內轉時，這兩條肩膀外旋肌被<b>伸展</b>','^(infraspinatus|teres minor)',0,'str','back'],
+  ['斜方肌中段、大、小菱形肌','把肩胛骨拉往脊椎，打開前胸','^(transverse part of trapezius|rhomboid)',0,0,'back'],
+  ['斜方肌下段','把肩膀往下拉，放鬆頸部','^descending part of trapezius',0,0,'back']]},
+ {j:'軀幹',jen:'Trunk',view:'side',items:[
+  ['腹直肌','讓軀幹彎向大腿','^rectus abdominis',0,0,'front'],
+  ['腰方肌（左・前腳那側）','<span class="tag t-inf">推論・左右分配</span> 書上寫腰方肌有兩種作用：幫前側髖部往下彎、維持後側髖部穩定。這裡把「前側」對到左邊','^quadratus lumborum',1,0,'back','左'],
+  ['腰方肌（右・後腳那側）','<span class="tag t-inf">推論・左右分配</span> 書上的第二種作用：穩定伸展的那隻腳（後腳）','^quadratus lumborum',1,0,'back','右']]},
+ {j:'骨盆與雙腳',jen:'Pelvis & feet',view:'side',items:[
+  ['臀大肌（右・後腳）','<span class="tag t-inf">推論・書上寫「臀部肌肉」</span> 伸展後腳的大腿骨，讓後腳掌踩穩地墊','^gluteus maximus',1,0,'back','右'],
+  ['股四頭肌（雙腿）','把兩邊膝蓋拉直','^(rectus femoris|vastus)',0,0,'front'],
+  ['脛骨前肌（右・後腳）','收縮讓腳踝往脛骨彎（背屈），讓小腿肌肉伸展得更多','^tibialis anterior',0,0,'front','右'],
+  ['膕旁肌群、腓腸肌、比目魚肌（右・後腳）','被<b>伸展</b>：書上導言和第 6、8 點寫的都是<b>後腳</b>',PHAM+'|gastrocnemius|^soleus',0,'str','back','右']]}],
+ notes:['<span class="tag t-fact">書上</span> 後腳跟踩穩、臀部肌肉伸展後腳大腿骨，加上雙腿股四頭肌拉直膝蓋，能把伸展傳到後腳的大腿後側和小腿；後腳脛骨前肌把腳踝往脛骨彎，小腿伸展更多。',
+  '<span class="tag t-inf">推論</span> 前彎時讓<b>胸骨往前延伸</b>、視線看前方不低頭，避免低頭帶著胸椎、腰椎拱背；前彎的動作盡量來自髖關節。',
+  '配色已轉譯：書上 p.2 圖 2 是<b>藍＝協同（收縮）、紅＝拮抗（被伸展）</b>，和這個 App 相反；這裡一律用 App 的規則：紅＝主動收縮，藍＝被伸展。',
+  '<b>我的練習（Tina）</b>：背後合掌我現在還做不到。目前<b>使用輔具</b>：雙手伸直往前發力、<b>手靠在椅背上</b>（像 p.16 圖 1），下巴與地面平行、視線朝前，不低頭，因為低頭會帶著背拱起來。<span class="tag t-inf">推論</span> 手臂重量由椅背撐住，肩膀不必一直出力舉著手；手往前推椅背時，三角肌前面纖維、前鋸肌等舉臂的肌肉會參與，和卡片「肩膀與手臂」那一列的背後合掌不同。軀幹、骨盆與雙腳那兩列照樣適用。<span class="tag t-fact">書上</span> p.16 用椅子撐住前彎，是為了減少肌梭放電、讓伸展的肌肉比較能放鬆。',
+  '<span class="tag t-fact">書上</span> 被伸展的藍色只標<b>後腳（右）</b>的膕旁肌群、腓腸肌、比目魚肌：p.96 導言和第 6 點寫的都是後腳。',
+  '模型限制：手指沒有關節、固定微彎，所以只能做到兩手掌心相對、相距約 4 mm，指尖朝上偏後，不是完全貼平；骨盆前傾 80°、前腳髖屈曲約 115°、後腳外轉約 45°，角度是推論的典型值。']};
 function bTgtTo(t1){const t0=B.ctl.target.clone();let k=0;(function st(){k=Math.min(1,k+.06);const s=k*k*(3-2*k);B.ctl.target.lerpVectors(t0,t1,s);if(k<1)requestAnimationFrame(st)})()}
 function bFocus(objs,v){if(B.keepView)return;const T=B.T;const bx=new T.Box3();objs.forEach(o=>bx.expandByObject(o));if(bx.isEmpty())return bView(v);
  if(!B.home)B.home=B.ctl.target.clone();const c=bx.getCenter(new T.Vector3()),s=bx.getSize(new T.Vector3());
  const t0=B.ctl.target.clone(),t1=c.clone().sub(new T.Vector3(0,.05,0)),F0=B.frame;B.frame={h:Math.max(s.y,.32)*1.3,w:Math.max(v==='side'?s.z:s.x,.26)*1.3};
  B.ctl.target.copy(t1);bView(v);B.frame=F0;B.ctl.target.copy(t0);bTgtTo(t1)}
 function bUnfocus(){if(!B||!B.home||B.keepView)return false;const t1=B.home;B.home=null;const t0=B.ctl.target.clone();B.ctl.target.copy(t1);bView(B.lastView||'front');B.ctl.target.copy(t0);bTgtTo(t1);return true}
-function bPoseOut(key,row,item){const P=CPD[key];bPoseApply(P.pose3d?key:null);bCAnimArm(key,item!=null);const pick=row==='all'?P.rows.map((_,i)=>i):[row];const one=row!=='all'&&item!=null?P.rows[row].items[item]:null;B.cpitem=one?item:null;
+function bPoseOut(key,row,item){const P=CPD[key];bPoseApply(P.pose3d?(P.poseKey||key):null);bCAnimArm(key,item!=null);const pick=row==='all'?P.rows.map((_,i)=>i):[row];const one=row!=='all'&&item!=null?P.rows[row].items[item]:null;B.cpitem=one?item:null;
  for(const i of pick)P.rows[i].items.forEach((x,k)=>{if(one&&k!==item)return;for(const o of bMatch(x[2],null).filter(o=>!x[6]||!o.userData.info.side||o.userData.info.side===x[6])){if(x[4]==='str')B.mstr.add(o);else{B.mhits.add(o);if(x[4]==='cond')B.massist.add(o)}}});
  if(B.anta&&!one)P.rows.forEach(r=>r.items.forEach(x=>{if(x[4]==='str')for(const o of bMatch(x[2],null).filter(o=>!x[6]||!o.userData.info.side||o.userData.info.side===x[6]))if(!B.mhits.has(o))B.mstr.add(o)}));
  const RX=P.relax&&!one;B.cpanta=!one&&(!!P.relax||P.rows.some(r=>r.items.some(x=>x[4]==='str')));if(RX&&B.anta)for(const o of bMatch(P.relax.z,null))if(!B.mhits.has(o))B.mant.add(o);
@@ -1081,7 +1102,7 @@ for(const [id,md] of [['biso','iso'],['bghost','ghost']])bEl(id).addEventListene
    每次切換都從備份的原始站姿重算，不會累積誤差。 */
 let BSKIN=null,BSKINP=null;
 function bSkinLoad(){if(BSKINP)return BSKINP;
- BSKINP=mmGet('./models/bodyskin.json?v=6b49e7f3').then(a=>JSON.parse(new TextDecoder().decode(a))).then(async d=>{
+ BSKINP=mmGet('./models/bodyskin.json?v=ce94f95f').then(a=>JSON.parse(new TextDecoder().decode(a))).then(async d=>{
   const bin=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));
   const raw=new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   let n=0;for(const m of d.meshes)n+=m[2];
@@ -1119,7 +1140,8 @@ function bPoseApply(key){
     x+=w*(e[0]*v.x+e[4]*v.y+e[8]*v.z+e[12]);y+=w*(e[1]*v.x+e[5]*v.y+e[9]*v.z+e[13]);z+=w*(e[2]*v.x+e[6]*v.y+e[10]*v.z+e[14])}
    a[3*i]=x;a[3*i+1]=y;a[3*i+2]=z}
   all.push([o,a])});
- if(pose.glob){const ax=pose.glob==='x'?[1,0,0]:[0,0,1],ctr=d.J.pelvis,head=[ctr[0],ctr[1]+.8,ctr[2]];const F=[],H=[],A=[];
+ if(pose.glob==='g'){let miny=1e9;for(const [o,a] of all){if(!a)continue;for(let i=1;i<a.length;i+=3)if(a[i]<miny)miny=a[i]}for(const [o,a] of all){if(!a)continue;for(let i=1;i<a.length;i+=3)a[i]-=miny}}
+ else if(pose.glob){const ax=pose.glob==='x'?[1,0,0]:[0,0,1],ctr=d.J.pelvis,head=[ctr[0],ctr[1]+.8,ctr[2]];const F=[],H=[],A=[];
   all.forEach(([o,a],k)=>{if(!a)return;const n=d.meshes[k][0];const isF=!/hand/.test(n)&&/calcaneus|metatars|of foot/.test(n),isH=!/foot/.test(n)&&/metacarp|finger/.test(n);
    for(let i=0;i<a.length;i+=3){const q=[a[i],a[i+1],a[i+2]];if(i%120===0)A.push(q);if(pose.glob==='z'&&q[0]>=0)continue;if(i%15===0){if(isF)F.push(q);else if(isH)H.push(q)}}});
   const yr=(q,c,s)=>{const x=q[0]-ctr[0],y=q[1]-ctr[1],z=q[2]-ctr[2];return pose.glob==='x'?ctr[1]+y*c-z*s:ctr[1]+x*s+y*c};
@@ -1183,7 +1205,7 @@ function bProps(key){const T=B.T;if(!B.props){B.props=new T.Group();B.S.add(B.pr
 /* Combo 動作播放：只重算「兩個姿勢之間有變化的骨頭」影響到的頂點（局部快取），其他頂點用目標姿勢一次算好。
    閉鎖鏈：引體向上每一格把身體平移，讓手掌中心固定在單槓上；下犬式每一格繞手掌中心轉動，讓手和腳同時貼地。 */
 const CANIM={pullup:{a:'pullup1',b:'pullup',anchor:'bar',dur:5200},downdog:{a:'downdog0',b:'downdog',anchor:'floor',dur:5600},lockoff:{a:'lockoff0',b:'lockoff',anchor:'hold',dur:5200},
- plank:{a:'plank0',b:'plank',anchor:'floor',dur:5000},sideplank:{a:'sideplank0',b:'sideplank',anchor:'floorz',dur:5000},tadasana:{a:'tadasana0',b:'tadasana',anchor:'feet',dur:5200}};
+ plank:{a:'plank0',b:'plank',anchor:'floor',dur:5000},sideplank:{a:'sideplank0',b:'sideplank',anchor:'floorz',dur:5000},tadasana:{a:'tadasana0',b:'tadasana',anchor:'feet',dur:5200},parsvottanasana:{a:'parsvo0',b:'parsvo',anchor:'feet',dur:6000}};
 function bCAnimArm(key,pause){if(!B||!B.anim)return;const ok=!!(CANIM[key]&&BSKIN&&B.poseKey);B.anim.k=ok?'cp:'+key:null;
  if(ok&&!pause&&!B.arrows){B.anim.on=true;B.anim.wasOn=false;B.anim.t0=performance.now()}else{B.anim.on=false;B.anim.wasOn=!!(ok&&B.arrows&&!pause)}
  const b=bEl('bplay');if(b){b.hidden=!ok;b.textContent=B.anim.on?'❚❚ 暫停動作':'▶ 播放動作'}}
