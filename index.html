@@ -140,7 +140,7 @@ textarea{width:100%;font:16px/1.5 inherit;border:1px solid var(--line);border-ra
     <span class="bdep" role="group" aria-label="肌肉層次"><button class="ob" data-bdepth="0" aria-pressed="true">淺層</button><button class="ob" data-bdepth="1" aria-pressed="false">中層</button><button class="ob" data-bdepth="2" aria-pressed="false">深層</button></span>
   </div>
   <div class="rail" aria-label="選動作"><div id="bmoves" role="group" aria-label="動作"></div>
-    <div class="rfoot"><div class="mlegend"><span><i class="mdot pm"></i>主動</span><span><i class="mdot as"></i>協同</span><span><i class="mdot an"></i>拮抗</span><span><i class="mdot bn"></i>骨頭</span><span><i class="mdot" style="background:#dbec55;box-shadow:0 0 0 1px #9aa840 inset"></i>點選</span></div><button class="ob tog" id="banta" type="button" aria-pressed="false">顯示拮抗肌</button><button class="ob tog arr" id="barrow" type="button" aria-pressed="false">拉力線</button></div></div>
+    <div class="rfoot"><div class="mlegend"><span><i class="mdot pm"></i>主動</span><span><i class="mdot as"></i>協同</span><span><i class="mdot an"></i>拮抗</span><span><i class="mdot bn"></i>骨頭</span><span><i class="mdot" style="background:#dbec55;box-shadow:0 0 0 1px #9aa840 inset"></i>點選</span></div><button class="ob tog" id="banta" type="button" aria-pressed="true">顯示拮抗肌</button><button class="ob tog arr" id="barrow" type="button" aria-pressed="false">拉力線</button></div></div>
   <button class="ob" id="bplay" hidden style="position:absolute;left:8px;bottom:10px;z-index:3">❚❚ 暫停動作</button>
   <div id="bhint" hidden>拖曳旋轉・兩指縮放・點肌肉看名稱・右邊選動作</div>
   <div id="bmsg">打開這一頁後才會下載模型（約 5.5 MB）。</div>
@@ -619,7 +619,7 @@ function bFetch(){return mmGet('./models/body.gltf.json?v=46c808ac',(got,k)=>{co
  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,glb.length,true);
  dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);glb.fill(0x20,20,20+jl);glb.set(js,20);
  dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);glb.set(bin,28+jl);return glb.buffer})}
-async function bootBody(){if(B)return;B={};const msg=bEl('bmsg');
+async function bootBody(){if(B)return;B={anta:true};const msg=bEl('bmsg');
  let T,OC,GL,MD;
  try{msg.textContent='載入 3D 程式庫中…';T=await import(CDN+'/+esm');({OrbitControls:OC}=await import(CDN+'/examples/jsm/controls/OrbitControls.js/+esm'));
   ({GLTFLoader:GL}=await import(CDN+'/examples/jsm/loaders/GLTFLoader.js/+esm'));({MeshoptDecoder:MD}=await import(CDN+'/examples/jsm/libs/meshopt_decoder.module.js/+esm'));}
@@ -627,7 +627,7 @@ async function bootBody(){if(B)return;B={};const msg=bEl('bmsg');
  const st=bEl('bstage');const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));st.prepend(R.domElement);
  const S=new T.Scene();const C=new T.PerspectiveCamera(30,1,0.05,20);
  S.add(new T.HemisphereLight(0xffffff,0x6f625c,1.25));const dl=new T.DirectionalLight(0xffffff,1.9);dl.position.set(1.2,2,3);C.add(dl);const rim=new T.DirectionalLight(0xffe8dc,.9);rim.position.set(-2,1.5,-3);C.add(rim);S.add(C);
- const ctl=new OC(C,R.domElement);ctl.enableDamping=true;ctl.target.set(0,0.95,0);ctl.minDistance=0.3;ctl.maxDistance=6;
+ const ctl=new OC(C,R.domElement);ctl.enableDamping=true;ctl.target.set(0,0.95,0);ctl.minDistance=0.3;ctl.maxDistance=10;
  Object.assign(B,{T,R,S,C,ctl,parts:[],sel:null,hidden:new Set(),layer:'all',depth:0,hits:[],move:null,mhits:new Set()});
  const MAT={muscle:new T.MeshStandardMaterial({color:'#b5483a',roughness:.48}),bone:new T.MeshStandardMaterial({color:'#e8dfcc',roughness:.7}),tendon:new T.MeshStandardMaterial({color:'#efeae0',roughness:.5})};
  function resize(){const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;const rw=(st.querySelector('.rail')?.offsetWidth||0)+8;R.setSize(w,h,false);C.aspect=w/h;C.setViewOffset(w,h,rw/2,0,w,h);C.updateProjectionMatrix()}
@@ -644,9 +644,9 @@ async function bootBody(){if(B)return;B={};const msg=bEl('bmsg');
  (function loop(t){requestAnimationFrame(loop);if(!st.offsetParent)return;bAnimStep(t||0);ctl.update();R.render(S,C)})()}
 const BV={front:[0,1,1],back:[0,1,-1],side:[1,1,0],q34r:[-.55,.1,-.85]};
 function bView(v,now){if(!B||!B.C||B.keepView)return;B.lastView=v;document.querySelectorAll('[data-bview]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bview===v));
- let d=[BV[v][0],0,BV[v][2]];if(B.poseRot){const w=new B.T.Vector3(d[0],0,d[2]).applyMatrix4(B.poseRot);d=[w.x,w.y,w.z]}const t=B.ctl.target,a=B.C.aspect||1,F=B.frame||{h:1.75,w:.8},tn=Math.tan(15*Math.PI/180),rwf=Math.max(.5,1-((bEl('bstage').querySelector('.rail')?.offsetWidth||0)+8)/(bEl('bstage').clientWidth||1)),dist=Math.max(F.h/2*1.1/tn,F.w/2*1.06/(tn*a*rwf));const to=new B.T.Vector3(d[0],d[1]||0,d[2]).normalize().multiplyScalar(dist).add(new B.T.Vector3(t.x,t.y+0.05,t.z));
- if(now){B.C.position.copy(to);return}const from=B.C.position.clone();let k=0;
- (function step(){k=Math.min(1,k+.06);const s=k*k*(3-2*k);B.C.position.lerpVectors(from,to,s);if(k<1)requestAnimationFrame(step)})()}
+ let d=[BV[v][0],0,BV[v][2]];if(B.poseRot){const w=new B.T.Vector3(d[0],0,d[2]).applyMatrix4(B.poseRot);d=[w.x,w.y,w.z]}const t=B.ctl.target,a=B.C.aspect||1,F=B.frame||{h:1.75,w:.8},tn=Math.tan(15*Math.PI/180),rwf=Math.max(.5,1-((bEl('bstage').querySelector('.rail')?.offsetWidth||0)+8)/(bEl('bstage').clientWidth||1)),dist=Math.max(F.h/2*1.1/tn,F.w/2*1.06/(tn*a*rwf));{const sw=bEl('bstage').clientWidth||1,rw=bEl('bstage').querySelector('.rail')?.offsetWidth||0;if(rw&&B.C.setViewOffset){B.C.setViewOffset(sw,sw/a,(rw+8)/2,0,sw,sw/a)}else if(B.C.clearViewOffset)B.C.clearViewOffset();B.C.updateProjectionMatrix()}const to=new B.T.Vector3(d[0],d[1]||0,d[2]).normalize().multiplyScalar(dist).add(new B.T.Vector3(t.x,t.y+0.05,t.z));
+ const tok=B.viewTok=(B.viewTok||0)+1;if(now){B.C.position.copy(to);return}const from=B.C.position.clone();let k=0;
+ (function step(){if(tok!==B.viewTok)return;k=Math.min(1,k+.06);const s=k*k*(3-2*k);B.C.position.lerpVectors(from,to,s);if(k<1)requestAnimationFrame(step)})()}
 /* 淺層／中層／深層：推論（依一般解剖分層，只分軀幹、背、肩、髖、大腿） */
 const BD1=/trapezius|latissimus|deltoid|pectoralis_major|external_abdominal_oblique|rectus_abdominis|sternocleidomastoid|gluteus_maximus|tensor_fasciae|fascia_lata|sartorius|gracilis|long_head_of_biceps_femoris|semitendinosus|rectus_femoris|vastus_lateralis|vastus_medialis|adductor_longus/i,
  BD2=/rhomboid|levator_scapulae|serratus|pectoralis_minor|subclavius|internal_abdominal_oblique|gluteus_medius|supraspinatus|infraspinatus|teres_m|splenius|semimembranosus|short_head_of_biceps_femoris|adductor_brevis|pectineus/i,
@@ -746,7 +746,7 @@ addEventListener('hashchange',bRoute);bRoute();
 /* 動作與協同肌 */
 function bMoveChips(){{const ab=bEl('banta');if(ab)ab.disabled=!(B&&(B.move||(B.cp&&(!CPD[B.cp].pose||B.cpanta))))}const box=bEl('bmoves');const mv=(B&&(B.move||B.cp))||'';if(mv!==(box.dataset.last||'')){box.dataset.last=mv;const cur=mv?((x=>x.grp||x.j)(BMV.find(v=>v.k===mv)||{})):(B&&B.cp?'複合':null);if(cur)box.dataset.grp=cur}const grp=box.dataset.grp||'脊柱';
  if(!box.dataset.built){box.dataset.built='1';const g=j=>BMV.filter(v=>v.j===j).map(v=>`<button class="rchip" data-bmove="${v.k}" data-j="${v.grp||v.j}">${esc(v.n.replace(/（.*$/,''))}<small>${esc(v.en.replace(/ to the right$/,' (R)').replace(/ \((internal|external)\)/,''))}</small></button>`).join('');
-  box.innerHTML=`<div class="bseg" role="tablist"><button type="button" data-grp="複合" class="combo">Combo<small>複合動作</small></button><button type="button" data-grp="肩膀" class="shl">Shoulder</button><button type="button" data-grp="脊柱">Spine</button><button type="button" data-grp="髖關節">Hip</button></div><div class="rlab" data-j="肩膀">肩盂肱關節</div>${g(GH)}<div class="rlab" data-j="肩膀">肩胛骨</div>${g(ST)}${g('脊柱')}${g('髖關節')}<button class="rchip cp" data-cp="pullup" data-j="複合">引體向上<small>Pull-up（向上）</small></button><button class="rchip cp" data-cp="tadasana" data-j="複合">山式<small>Tadasana</small></button><button class="rchip cp" data-cp="parsvottanasana" data-j="複合">加強側伸展式<small>Parsvottanasana</small></button><button class="rchip cp" data-cp="downdog" data-j="複合">下犬式<small>Downward Dog</small></button><button class="rchip cp" data-cp="sideplank" data-j="複合">側棒式<small>Side Plank</small></button><button class="rchip cp" data-cp="plank" data-j="複合">平板支撐<small>Plank</small></button><button class="rchip cp" data-cp="lockoff" data-j="複合">單臂鎖臂<small>Lock-off</small></button>`;
+  box.innerHTML=`<div class="bseg" role="tablist"><button type="button" data-grp="複合" class="combo">Combo<small>複合動作</small></button><button type="button" data-grp="肩膀" class="shl">Shoulder</button><button type="button" data-grp="脊柱">Spine</button><button type="button" data-grp="髖關節">Hip</button></div><div class="rlab" data-j="肩膀">肩盂肱關節</div>${g(GH)}<div class="rlab" data-j="肩膀">肩胛骨</div>${g(ST)}${g('脊柱')}${g('髖關節')}<button class="rchip cp" data-cp="pullup" data-j="複合">引體向上<small>Pull-up（向上）</small></button><button class="rchip cp" data-cp="tadasana" data-j="複合">山式<small>Tadasana</small></button><button class="rchip cp" data-cp="parsvottanasana" data-j="複合">加強側伸展式<small>Parsvottanasana</small></button><button class="rchip cp" data-cp="chaturanga" data-j="複合">四肢支撐式<small>Chaturanga</small></button><button class="rchip cp" data-cp="updog" data-j="複合">上犬式<small>Upward Dog</small></button><button class="rchip cp" data-cp="downdog" data-j="複合">下犬式<small>Downward Dog</small></button><button class="rchip cp" data-cp="dandasana" data-j="複合">手杖式<small>Dandasana</small></button><button class="rchip cp" data-cp="sideplank" data-j="複合">側棒式<small>Side Plank</small></button><button class="rchip cp" data-cp="plank" data-j="複合">平板支撐<small>Plank</small></button><button class="rchip cp" data-cp="lockoff" data-j="複合">單臂鎖臂<small>Lock-off</small></button><button class="rchip cp" data-cp="virasana" data-j="複合">英雄式<small>Virasana</small></button><button class="rchip cp" data-cp="prep_hip" data-j="複合">預備｜髖部的內旋與外展<small>預備體位 2</small></button><button class="rchip cp" data-cp="prep_psoas" data-j="複合">預備｜伸展腰肌與股四頭肌<small>預備體位 3</small></button><button class="rchip cp" data-cp="prep_eagle" data-j="複合">預備｜鷹式手臂與肩膀<small>預備體位 4</small></button><button class="rchip cp" data-cp="prep_sh_ext" data-j="複合">預備｜伸展肩部伸肌<small>預備體位 5</small></button><button class="rchip cp" data-cp="prep_sh_flex" data-j="複合">預備｜伸展肩部屈肌<small>預備體位 6</small></button>`;
   box.querySelectorAll('[data-grp]').forEach(b=>b.addEventListener('click',()=>{box.dataset.grp=b.dataset.grp;bMoveChips()}));
   box.querySelectorAll('[data-bmove]').forEach(b=>b.addEventListener('click',()=>{bHintOff();bSetMove(b.dataset.bmove===(B&&B.move)?null:b.dataset.bmove)}));
   box.querySelectorAll('[data-cp]').forEach(b=>b.addEventListener('click',()=>{bHintOff();bCompound(B&&B.cp===b.dataset.cp?null:b.dataset.cp,CPD[b.dataset.cp].pose?0:'all')}))}
@@ -945,6 +945,110 @@ CPD.parsvottanasana={pose:true,pose3d:true,poseKey:'parsvo',allView:'side',antaV
   '<b>我的練習（Tina）</b>：背後合掌我現在還做不到。目前<b>使用輔具</b>：雙手伸直往前發力、<b>手靠在椅背上</b>（像 p.16 圖 1），下巴與地面平行、視線朝前，不低頭，因為低頭會帶著背拱起來。<span class="tag t-inf">推論</span> 手臂重量由椅背撐住，肩膀不必一直出力舉著手；手往前推椅背時，三角肌前面纖維、前鋸肌等舉臂的肌肉會參與，和卡片「肩膀與手臂」那一列的背後合掌不同。軀幹、骨盆與雙腳那兩列照樣適用。<span class="tag t-fact">書上</span> p.16 用椅子撐住前彎，是為了減少肌梭放電、讓伸展的肌肉比較能放鬆。',
   '<span class="tag t-fact">書上</span> 被伸展的藍色只標<b>後腳（右）</b>的膕旁肌群、腓腸肌、比目魚肌：p.96 導言和第 6 點寫的都是後腳。',
   '模型限制：手指沒有關節、固定微彎，所以只能做到兩手掌心相對、相距約 4 mm，指尖朝上偏後，不是完全貼平；骨盆前傾 80°、前腳髖屈曲約 115°、後腳外轉約 45°，角度是推論的典型值。']};
+CPD.chaturanga={pose:true,pose3d:true,allView:'side',antaView:'side',n:'四肢支撐式',en:'Chaturanga Dandasana',sub:'《瑜伽之光》第 29 式・難度 1・動畫：圖 66 ↔ 圖 67（手肘全程彎曲，身體往前移、改用腳趾上部著地）',src:'瑜伽之光 第 29 式',rows:[
+ {j:'肩膀與手臂',jen:'Shoulders & arms',view:'side',items:[
+  ['肱三頭肌、三角肌前面纖維、胸大肌','<span class="tag t-inf">推論</span> 手肘彎約 90° 時撐住身體，不讓胸口掉到地上（等長／離心控制）','^(lateral head of triceps brachii muscle|long head of biceps brachii muscle|medial head of biceps brachii muscle|clavicular part of deltoid|clavicular head of pectoralis major|sternocostal head of pectoralis major|abdominal part of pectoralis major)',1,0,'side'],
+  ['前鋸肌、胸小肌、斜方肌下段','<span class="tag t-inf">推論</span> 把肩胛骨貼穩胸廓、往下壓遠離耳朵，避免肩胛骨翹起或聳肩','^(serratus anterior|pectoralis minor|descending part of trapezius)',1,0,'side']]},
+ {j:'軀幹',jen:'Trunk',view:'side',items:[
+  ['腹直肌、腹橫肌、腹內外斜肌','<span class="tag t-inf">推論</span> 對抗重力，讓骨盆維持中立，腰不往下塌','^(rectus abdominis|transversus abdominis|external abdominal oblique|internal abdominal oblique)',1,0,'front']]},
+ {j:'骨盆與雙腳',jen:'Pelvis & feet',view:'side',items:[
+  ['臀大肌、股四頭肌','<span class="tag t-inf">推論</span> 伸展髖部、打直膝蓋，讓頭到腳跟成一直線（書上：身體像棍子一樣挺直、膝蓋繃直）','^(gluteus maximus|rectus femoris|vastus)',1,0,'side'],
+  ['腓腸肌、比目魚肌','<span class="tag t-inf">推論</span> 腳趾球撐地時，地面把腳踝往背屈方向壓，小腿後側要出力撐住','^(lateral head of gastrocnemius|medial head of gastrocnemius|soleus)',1,0,'back'],
+  ['脛骨前肌','<span class="tag t-inf">待核對</span> 你的需求寫「腳踝背屈、腳趾球踩穩」；依力學推論，撐住的主要是小腿後側，所以這條先標待核對','^tibialis anterior',1,0,'front'],
+  ['腕屈肌群（前臂掌側）','<span class="tag t-inf">推論・書上沒寫</span> 手腕背屈接近 90°、手掌平貼地面，身體重量壓在手上，前臂掌側的腕屈肌群被<b>拉長</b>。練習時可以感覺一下手腕內側','^(flexor carpi radialis|flexor carpi ulnaris|palmaris longus|flexor digitorum superficialis|flexor digitorum profundus|flexor pollicis longus)',1,'str','front']]}],
+ notes:['<span class="tag t-fact">書上</span> 《瑜伽之光》第 29 式，難度 1。Chatur＝四，Anga＝肢，Danda＝棍子。',
+  '<span class="tag t-fact">書上</span> 功法：臉朝下平躺；手肘彎曲、手掌放在胸側，雙腳相距約 30 cm；呼氣把身體抬離地面幾英寸，用手和腳趾撐住，身體像棍子一樣挺直，從頭到腳跟與地面平行、膝蓋繃直（圖 66）；再把整個身體慢慢往前移，讓重心落在腳趾上部（圖 67）。',
+  '<span class="tag t-fact">書上</span> 功效：強健手臂，增加手腕的靈活與力量，也收縮、強化腹部器官。',
+  '<b>放鬆提醒</b>：斜方肌上段、提肩胛肌不要用力（不要聳肩）。<span class="tag t-inf">推論</span> 它們在這個體式裡沒有被拉長，所以不標藍色。',
+  '名稱：「杖式／手杖式」一般指坐姿的 Dandasana，跟這個體式不同，請不要混用。',
+  '肌肉清單是依書上功法做的力學推論（書上沒有列肌肉）。模型：圖 66 姿勢是手肘約 90°、上臂與地面平行並貼緊肋骨、手腕在手肘正下方（接近圖 66，用腳趾尖撐地）。動畫在圖 66 與圖 67 之間來回：整個身體往前移、身體更低，雙腳改成腳趾上部著地（書上第 4 步）；手肘全程保持彎曲，不會撐直成平板。模型的腳趾不能彎，所以圖 66 的身體從肩到腳跟約有 5–7° 斜度。']};
+CPD.updog={pose:true,pose3d:true,allView:'side',antaView:'side',n:'上犬式',en:'Urdhva Mukha Svanasana',sub:'動畫：四肢支撐式（圖 67）↔ 上犬式（推起胸口、頭往後仰）',src:'p.170–171',rows:[
+ {j:'肩膀與手臂',jen:'Shoulders & arms',view:'side',items:[
+  ['肱三頭肌','拉直手肘',PTRI,0,0,'back'],
+  ['三角肌後面纖維','把肩膀往後拉、伸展鎖骨、打開胸廓','^scapular part of deltoid',0,0,'back'],
+  ['胸大肌','肩膀往後拉、胸廓打開時被<b>伸展</b>','^(clavicular head of pectoralis major|sternocostal head of pectoralis major|abdominal part of pectoralis major)',0,'str','front'],
+  ['棘下肌、小圓肌','把肩膀往外轉，擴展胸廓','^(infraspinatus|teres minor)',0,0,'back'],
+  ['斜方肌下段','把肩膀往背部方向往下拉，遠離耳朵','^descending part of trapezius',0,0,'back'],
+  ['闊背肌','<span class="tag t-inf">待核對</span> 書頁截圖字太小，依你的判讀：從下方抬高胸廓','^latissimus dorsi',1,0,'back']]},
+ {j:'軀幹',jen:'Trunk',view:'side',items:[
+  ['豎脊肌','拱起背部、伸展脊柱',PER,0,0,'back'],
+  ['腰大肌、腹部肌肉（腹直肌、腹斜肌、腹橫肌）','和臀肌一起穩定骨盆、保護下背','^(psoas|rectus abdominis|external abdominal oblique|internal abdominal oblique|transversus abdominis)',0,0,'front']]},
+ {j:'骨盆與雙腳',jen:'Pelvis & feet',view:'side',items:[
+  ['臀大肌、膕旁肌群','臀部肌肉延展髖關節、讓骨盆往下；大腿後側的膕旁肌協助','^(gluteus maximus|semitendinosus|semimembranosus|long head of biceps femoris|short head of biceps femoris)',0,0,'back'],
+  ['臀中肌、闊筋膜張肌','把髖關節往內轉，避免雙腿外八','^(gluteus medius|tensor fasciae latae)',0,0,'side'],
+  ['股四頭肌','穩定收縮、拉直膝蓋，讓大腿離地','^(rectus femoris|vastus)',0,0,'front'],
+  ['脛骨前肌','把腳背往地板方向壓','^tibialis anterior',0,0,'front']]}],
+ notes:['<span class="tag t-fact">書上</span> 雷隆《瑜伽3D解剖書 II 動作篇》p.170–171：上犬式是拜日式與動瑜伽的一部分，也可以單獨練，用來擴展胸廓、強化雙臂、調整背部的伸展肌群。',
+  '<span class="tag t-fact">書上</span> 《瑜伽之光》第 32 式，難度 1：腹部貼地，雙腳相距約 30 cm、腳趾指向後方，手掌放在腰側、手指指向頭；吸氣抬頭和軀幹、手臂完全伸直，膝蓋不著地，身體重量只放在腳趾（腳背）和手掌上（圖 74）。',
+  '<span class="tag t-inf">推論</span> 對照《瑜伽之光》圖 74：手臂垂直、雙手在髖關節前方約 25 cm（接近腰側），脊柱深度後彎，頭和頸部往後仰，大腿離地約 5 cm，雙腳約與髖同寬、腳背貼地。',
+  '<span class="tag t-inf">推論</span> 動畫從四肢支撐式（圖 67，腳趾上部著地）推起，是拜日式的常見銜接；書上是從趴地開始。']};
+CPD.dandasana={pose:true,pose3d:true,allView:'side',antaView:'side',n:'手杖式',en:'Dandasana',sub:'動畫：平躺 ↔ 坐起成手杖式',src:'動作分析推論',rows:[
+ {j:'肩膀與手臂',jen:'Shoulders & arms',view:'side',items:[
+  ['前鋸肌、斜方肌下段、肱三頭肌','<span class="tag t-inf">推論</span> 雙手推地，把胸口往上提、撐出身體的空間','^(serratus anterior|descending part of trapezius|lateral head of triceps brachii muscle|long head of biceps brachii muscle|medial head of biceps brachii muscle)',1,0,'side']]},
+ {j:'軀幹',jen:'Trunk',view:'side',items:[
+  ['腹直肌、腰大肌、髂肌','<span class="tag t-inf">推論</span> 維持骨盆端正、髖關節屈曲 90° 坐穩','^(rectus abdominis|psoas|iliacus)',1,0,'front'],
+  ['豎脊肌','<span class="tag t-inf">推論</span> 讓胸椎延伸、軀幹垂直地面不拱背',PER,1,0,'back']]},
+ {j:'骨盆與雙腳',jen:'Pelvis & feet',view:'side',items:[
+  ['股四頭肌、脛骨前肌','<span class="tag t-inf">推論</span> 伸直膝蓋、腳踝背屈（勾腳）','^(rectus femoris|vastus|tibialis anterior)',1,0,'front'],
+  ['膕旁肌群、腓腸肌、比目魚肌','<span class="tag t-inf">推論</span> 髖屈曲 90°、膝蓋打直、勾腳時被<b>伸展</b>',PHAM+'|gastrocnemius|^soleus',1,'str','back']]}],
+ notes:['<span class="tag t-inf">推論</span> 這一頁的肌肉清單都是動作分析推論，目前沒有書頁可以對照。',
+  '<span class="tag t-inf">推論</span> 模型：髖屈曲約 87°，雙腿併攏伸直、腳踝微背屈，雙手放在髖部兩側、手掌壓地。動畫是從平躺坐起。']};
+CPD.prep_sh_ext={pose:true,pose3d:true,allView:'side',antaView:'side',n:'預備｜伸展肩部伸肌',en:'Shoulder extensor stretch (chair)',sub:'雷隆 p.72–73 預備體位 5・跪姿，手肘放在椅面上',src:'p.72–73',rows:[
+ {j:'主動收縮',jen:'Contract',view:'side',items:[
+  ['肱二頭肌、三角肌前面纖維','強化肩部屈曲，加深伸展','^((long|short) head of biceps brachii$|clavicular part of deltoid)',0,0,'side'],
+  ['腹直肌、膕旁肌群','穩定骨盆，加深伸展','^(rectus abdominis|semitendinosus|semimembranosus|long head of biceps femoris|short head of biceps femoris)',0,0,'side']]},
+ {j:'被伸展',jen:'Stretched',view:'side',items:[
+  ['闊背肌、三角肌後面纖維、大圓肌','雙手抬起越過頭頂時被<b>伸展</b>（肩部伸肌）','^(latissimus dorsi|scapular part of deltoid|teres major)',0,'str','side'],
+  ['胸大肌（靠近胸骨的部分）','雙手抬起越過頭頂時被<b>伸展</b>','^(sternocostal head of pectoralis major|abdominal part of pectoralis major)',0,'str','front']]}],
+ notes:['<span class="tag t-fact">書上</span> 雷隆《瑜伽3D解剖書 II 動作篇》p.72–73 預備體位 5：盡量彎曲兩邊肩膀、雙手抬起越過頭部，伸展肩部的伸肌群（背闊肌、後三角肌、大圓肌、靠近胸骨的胸大肌）；收縮肱二頭肌、前三角肌、腹直肌及膕旁肌可以強化伸展。這個姿勢有助於做好需要雙手高舉過頭的體位，例如輪式或下犬式。','<span class="tag t-fact">書上</span> 高爾基腱器：被伸展的肌肉做幾秒等長收縮（例如把手肘往椅子方向下壓、把雙手往臀部方向拉），可以刺激高爾基腱器，讓肌肉放鬆、伸展更深。',
+  '<span class="tag t-inf">推論</span> 模型：跪姿、大腿垂直，軀幹接近水平，上臂向前放在椅面上，手肘彎曲、雙手在上方合掌（手指不能彎，所以是指尖相觸）；頭微低。椅子是簡化的道具。']};
+CPD.prep_sh_flex={pose:true,pose3d:true,allView:'side',antaView:'side',n:'預備｜伸展肩部屈肌',en:'Shoulder flexor stretch',sub:'雷隆 p.74–75 預備體位 6・坐姿屈膝，雙手在臀部後方撐地',src:'p.74–75',rows:[
+ {j:'主動收縮',jen:'Contract',view:'side',items:[
+  ['肱三頭肌、三角肌後面纖維、闊背肌','把肩膀往後拉離身體，加強前側伸展','^(lateral head of triceps brachii muscle|long head of biceps brachii muscle|medial head of biceps brachii muscle|scapular part of deltoid|latissimus dorsi)',0,0,'back'],
+  ['腹直肌、膕旁肌群','加強這個伸展動作','^(rectus abdominis|semitendinosus|semimembranosus|long head of biceps femoris|short head of biceps femoris)',0,0,'side']]},
+ {j:'被伸展',jen:'Stretched',view:'side',items:[
+  ['胸大肌、三角肌前面纖維、肱二頭肌','肩膀往後伸展時被<b>伸展</b>（肩部屈肌）','^(clavicular head of pectoralis major|sternocostal head of pectoralis major|abdominal part of pectoralis major|clavicular part of deltoid|(long|short) head of biceps brachii$)',0,'str','front']]}],
+ notes:['<span class="tag t-fact">書上</span> 雷隆 p.74–75 預備體位 6：將肩膀往後拉離身體，伸展肩膀的屈肌（胸大肌、前三角肌、肱二頭肌）；收縮三頭肌、背闊肌、腹直肌、膕旁肌及後三角肌可以加強伸展。這個姿勢有助於做好需要伸展肩膀的體位，例如前拉式。','<span class="tag t-fact">書上</span> 圖 3：試著把雙手往臀部方向拉近，刺激高爾基腱器，讓伸展更有效。','<span class="tag t-fact">書上</span> 高爾基腱器：被伸展的肌肉做幾秒等長收縮（例如把手肘往椅子方向下壓、把雙手往臀部方向拉），可以刺激高爾基腱器，讓肌肉放鬆、伸展更深。',
+  '<span class="tag t-inf">推論</span> 模型：骨盆往後傾約 30°，雙膝彎曲、雙腳踩地，手臂打直、雙手在臀部後方撐地，手指朝前，肩胛骨往後收。']};
+CPD.virasana={pose:true,pose3d:true,allView:'front',antaView:'front',n:'英雄式',en:'Virasana',sub:'《瑜伽之光》第 40 式・難度 1（動畫：高跪姿 ↔ 坐進兩腳之間）',src:'瑜伽之光 第 40 式',rows:[
+ {j:'骨盆與雙腳',jen:'Pelvis & feet',view:'front',items:[
+  ['股四頭肌','<span class="tag t-inf">推論</span> 膝蓋完全屈曲坐下時，大腿前側被<b>伸展</b>','^(rectus femoris|vastus)',1,'str','front'],
+  ['脛骨前肌、伸趾長肌','<span class="tag t-inf">推論</span> 腳背平貼地面（腳踝完全蹠屈）時被<b>伸展</b>；書上功效寫伸展腳踝與腳部','^(tibialis anterior|extensor digitorum longus)',1,'str','front'],
+  ['內收肌群','<span class="tag t-inf">推論</span> 維持雙膝併攏不外開','^(adductor (longus|brevis|magnus|minimus)|gracilis)',1,0,'front'],
+  ['臀中肌、闊筋膜張肌','<span class="tag t-inf">推論</span> 協助大腿內旋，讓臀部坐進兩腳之間','^(gluteus medius|tensor fasciae latae)',1,'cond','side']]},
+ {j:'軀幹與肩膀',jen:'Trunk & shoulders',view:'back',items:[
+  ['豎脊肌、腹橫肌','<span class="tag t-inf">推論</span> 支撐脊柱筆直往上延伸','^(iliocostalis|longissimus|spinalis|transversus abdominis)',1,0,'back'],
+  ['斜方肌下段、大、小菱形肌','<span class="tag t-inf">推論</span> 打開前胸、肩膀下沉不聳肩','^(descending part of trapezius|rhomboid)',1,0,'back']]}],
+ notes:['<span class="tag t-fact">書上</span> 《瑜伽之光》第 40 式，難度 1。Vira＝英雄。功法：跪在地上、雙膝相靠，雙腳分開約 45 cm；臀部坐在地面上，而不是坐在腳上；兩小腿內側緊靠大腿外側，腳趾朝後放在地面；背部挺直（圖 89）。之後把手掌放在膝上休息（圖 90）。',
+  '<span class="tag t-fact">書上</span> 功效：有助於治療膝關節風濕痛與痛風，對扁平足也有好處；因為伸展腳踝與腳部，有助於形成正確的足弓。',
+  '<span class="tag t-inf">推論</span> 肌肉清單是依功法推論（書上沒有列肌肉）。',
+  '<span class="tag t-inf">推論</span> 模型：膝蓋屈曲約 170°，臀部離地約 3 cm（模型的軟組織不能壓扁，坐不到地），雙腳間距約 33 cm（比書上的 45 cm 窄）。雙手放在大腿前段。',
+  '<span class="tag t-inf">待核對</span> 坐不到地時墊毯子或瑜伽磚，是你提的艾楊格課堂做法；這一頁書上寫的是另一種漸進方式（第 10 步），兩者不同。','<span class="tag t-inf">推論</span> 膝蓋深彎時，小腿後側和大腿後側在模型裡會在膝窩的接觸面「壓扁」相貼，模擬真人軟組織被擠壓，避免互相穿插。']};
+CPD.prep_psoas={pose:true,pose3d:true,allView:'side',antaView:'side',n:'預備｜伸展腰肌與股四頭肌',en:'Psoas & quadriceps stretch',sub:'雷隆 p.68–69 預備體位 3・低弓步，右手抓右腳把腳跟拉向臀部',src:'p.68–69',rows:[
+ {j:'主動收縮',jen:'Contract',view:'side',items:[
+  ['臀大肌（右・後腿）','收縮大腿後側的臀肌，強化髖屈肌的伸展','^gluteus maximus',0,0,'back','右'],
+  ['股直肌、腰大肌、縫匠肌（左・前腿）','<span class="tag t-inf">推論</span> 書上寫「彎曲前腿膝蓋、屈曲前側髖部並將軀幹上提」，沒有寫肌肉名稱','^(rectus femoris|psoas|sartorius)',1,0,'side','左'],
+  ['肱二頭肌（右）','<span class="tag t-inf">推論</span> 屈肘把後腳腳跟拉向臀部','^(long|short) head of biceps brachii$',1,0,'side','右']]},
+ {j:'被伸展（右・後腿）',jen:'Stretched',view:'side',items:[
+  ['腰大肌、恥骨肌、股直肌、縫匠肌、內收長肌、內收大肌','延展髖部後側、屈膝時被<b>伸展</b>','^(psoas|pectineus|rectus femoris|sartorius|adductor longus|adductor magnus)',0,'str','side','右']]}],
+ notes:['<span class="tag t-fact">書上</span> 雷隆 p.68 預備體位 3：延展髖部後側、屈膝，可以伸展腰肌、恥骨肌、股直肌、縫匠肌、內收長肌及內收大肌。收縮大腿後側的臀肌，可以強化髖屈肌的伸展；彎曲前腿膝蓋、屈曲前側髖部並將軀幹上提，也能加強伸展深度。試著把後腳的膝蓋往前腳方向拉近，維持幾秒鐘。','<span class="tag t-fact">書上</span> 高爾基腱器：被伸展的肌肉做幾秒等長收縮，可以刺激高爾基腱器，讓肌肉放鬆、伸展更深。',
+  '<span class="tag t-inf">推論</span> 模型：右膝跪地、右大腿往後約 12°，右膝屈曲約 158°；右手只能碰到腳踝附近，沒有完全握住腳背。','<span class="tag t-inf">推論</span> 膝蓋深彎時，小腿後側和大腿後側在模型裡會在膝窩的接觸面「壓扁」相貼，模擬真人軟組織被擠壓，避免互相穿插。']};
+CPD.prep_hip={pose:true,pose3d:true,allView:'front',antaView:'front',n:'預備｜髖部的內旋與外展',en:'Hip stretch (cradle)',sub:'雷隆 p.66–67 預備體位 2・坐姿抱左小腿拉向胸口',src:'p.66–67',rows:[
+ {j:'主動收縮',jen:'Contract',view:'front',items:[
+  ['豎脊肌','收縮下背部肌肉，把骨盆往前拉、立直脊椎','^(iliocostalis|longissimus|spinalis) ',0,0,'back'],
+  ['肱二頭肌','彎曲手肘，讓小腿往胸部靠近','^(long|short) head of biceps brachii$',0,0,'front']]},
+ {j:'被伸展（左）',jen:'Stretched',view:'back',items:[
+  ['闊筋膜張肌、臀中肌、臀大肌','髖部屈曲並向外旋轉、向身體方向內收時被<b>伸展</b>','^(tensor fasciae latae|gluteus medius|gluteus maximus)',0,'str','back','左']]}],
+ notes:['<span class="tag t-fact">書上</span> 雷隆 p.66 預備體位 2：髖部屈曲並向外旋轉、向身體方向內收，伸展闊筋膜張肌、臀中肌及臀大肌。收縮下背部肌肉把骨盆往前拉，彎曲手肘讓小腿往胸部靠近，可以加深伸展。全程要保護兩腳的膝關節。',
+  '<span class="tag t-inf">推論</span> 標題寫「內旋與外展」，指的是被伸展的這幾條肌肉平常的動作（把大腿往內旋、往外展）；擺的姿勢正好相反：外旋＋內收。',
+  '<span class="tag t-inf">推論</span> 模型：臀部離地約 2–5 cm；雙臂從前方環抱左小腿，前臂水平、雙手在胸前交扣（手指不能彎，用兩手重疊表示十指交扣），前臂會與小腿相貼。','<span class="tag t-inf">推論</span> 膝蓋深彎時，小腿後側和大腿後側在模型裡會在膝窩的接觸面「壓扁」相貼，模擬真人軟組織被擠壓，避免互相穿插。']};
+CPD.prep_eagle={pose:true,pose3d:true,allView:'front',antaView:'back',n:'預備｜鷹式手臂與肩膀',en:'Garudasana arms',sub:'雷隆 p.70–71 預備體位 4・盤腿坐，雙臂胸前交叉',src:'p.70–71',rows:[
+ {j:'主動收縮',jen:'Contract',view:'front',items:[
+  ['胸大肌、闊背肌、大圓肌','收縮讓兩邊手肘盡量靠近（內收），強化伸展','^(clavicular head of pectoralis major|sternocostal head of pectoralis major|abdominal part of pectoralis major|latissimus dorsi|teres major)',0,0,'front']]},
+ {j:'被伸展',jen:'Stretched',view:'back',items:[
+  ['棘上肌、大、小菱形肌、三角肌後面纖維','雙手在身體前面交叉、肩胛骨外展時被<b>伸展</b>','^(supraspinatus|rhomboid|scapular part of deltoid)',0,'str','back']]}],
+ notes:['<span class="tag t-fact">書上</span> 雷隆 p.70–71 預備體位 4：雙手在身體前面交叉，讓兩邊肩膀靠近（內收），伸展棘上肌、菱形肌及後三角肌。收縮胸大肌、背闊肌及大圓肌可以強化伸展。試著讓兩邊的手肘盡量靠近，維持幾秒鐘。','<span class="tag t-fact">書上</span> 高爾基腱器：被伸展的肌肉做幾秒等長收縮，可以刺激高爾基腱器，讓肌肉放鬆、伸展更深。',
+  '<span class="tag t-inf">推論</span> 模型：右手肘疊在左手肘上方，前臂往上，手掌相對（手指不能彎，沒有真正纏繞）；兩隻手臂會相貼。盤腿時兩小腿交叉。','<span class="tag t-inf">推論</span> 膝蓋深彎時，小腿後側和大腿後側在模型裡會在膝窩的接觸面「壓扁」相貼，模擬真人軟組織被擠壓，避免互相穿插。']};
 function bTgtTo(t1){const t0=B.ctl.target.clone();let k=0;(function st(){k=Math.min(1,k+.06);const s=k*k*(3-2*k);B.ctl.target.lerpVectors(t0,t1,s);if(k<1)requestAnimationFrame(st)})()}
 function bFocus(objs,v){if(B.keepView)return;const T=B.T;const bx=new T.Box3();objs.forEach(o=>bx.expandByObject(o));if(bx.isEmpty())return bView(v);
  if(!B.home)B.home=B.ctl.target.clone();const c=bx.getCenter(new T.Vector3()),s=bx.getSize(new T.Vector3());
@@ -1102,7 +1206,7 @@ for(const [id,md] of [['biso','iso'],['bghost','ghost']])bEl(id).addEventListene
    每次切換都從備份的原始站姿重算，不會累積誤差。 */
 let BSKIN=null,BSKINP=null;
 function bSkinLoad(){if(BSKINP)return BSKINP;
- BSKINP=mmGet('./models/bodyskin.json?v=ce94f95f').then(a=>JSON.parse(new TextDecoder().decode(a))).then(async d=>{
+ BSKINP=mmGet('./models/bodyskin.json?v=610dd30b').then(a=>JSON.parse(new TextDecoder().decode(a))).then(async d=>{
   const bin=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));
   const raw=new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   let n=0;for(const m of d.meshes)n+=m[2];
@@ -1140,6 +1244,7 @@ function bPoseApply(key){
     x+=w*(e[0]*v.x+e[4]*v.y+e[8]*v.z+e[12]);y+=w*(e[1]*v.x+e[5]*v.y+e[9]*v.z+e[13]);z+=w*(e[2]*v.x+e[6]*v.y+e[10]*v.z+e[14])}
    a[3*i]=x;a[3*i+1]=y;a[3*i+2]=z}
   all.push([o,a])});
+ {const KQ=bKneeSq(d,Ms);if(KQ.length){const DOM=bDom();let vj=0;all.forEach(([o,a],k)=>{const n=d.meshes[k][2];if(a)for(let i=0;i<n;i++){const dm=DOM[vj+i];if(dm===255)continue;const r=bKs(KQ,dm,a[3*i],a[3*i+1],a[3*i+2]);a[3*i]=r[0];a[3*i+1]=r[1];a[3*i+2]=r[2]}vj+=n})}}
  if(pose.glob==='g'){let miny=1e9;for(const [o,a] of all){if(!a)continue;for(let i=1;i<a.length;i+=3)if(a[i]<miny)miny=a[i]}for(const [o,a] of all){if(!a)continue;for(let i=1;i<a.length;i+=3)a[i]-=miny}}
  else if(pose.glob){const ax=pose.glob==='x'?[1,0,0]:[0,0,1],ctr=d.J.pelvis,head=[ctr[0],ctr[1]+.8,ctr[2]];const F=[],H=[],A=[];
   all.forEach(([o,a],k)=>{if(!a)return;const n=d.meshes[k][0];const isF=!/hand/.test(n)&&/calcaneus|metatars|of foot/.test(n),isH=!/foot/.test(n)&&/metacarp|finger/.test(n);
@@ -1167,12 +1272,35 @@ function bPoseApply(key){
 function bPalm(side){const T=B.T,v=new T.Vector3(),acc=new T.Vector3();let n=0;
  for(const o of B.parts){const i=o.userData.info;if(i.kind!=='bone'||i.side!==side||!/^(2d|3d|4th) metacarpal bone$|^capitate bone$/.test(i.raw))continue;o.updateMatrixWorld(true);const p=o.geometry.attributes.position;for(let k=0;k<p.count;k+=3){v.fromBufferAttribute(p,k).applyMatrix4(o.matrixWorld);acc.add(v);n++}}
  return n?acc.divideScalar(n):null}
+/* 膝蓋深彎時的「接觸面壓扁」：小腿後側與大腿後側的軟組織在膝窩的角平分面相遇，越過的頂點推回接觸面（模擬真人軟組織被壓扁，避免互相穿插） */
+function bDom(){const S=BSKIN;if(S.DOM)return S.DOM;const {d,IX}=S;let n=0;for(const m of d.meshes)n+=m[2];const D=new Uint8Array(n).fill(255);let vi=0;
+ d.meshes.forEach((m,k)=>{if(d.rigid[k]<0)for(let i=0;i<m[2];i++)D[vi+i]=IX[4*(vi+i)];vi+=m[2]});return S.DOM=D}
+function bKneeSq(d,Ms){const out=[];const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nz=a=>{const l=Math.hypot(a[0],a[1],a[2]);return [a[0]/l,a[1]/l,a[2]/l]};
+ for(const S of ['R','L']){const fi=d.bones.indexOf('femur_'+S),ti=d.bones.indexOf('tibia_'+S),pi=d.bones.indexOf('foot_'+S);if(fi<0||ti<0||pi<0)continue;
+  const W=(b,bi)=>{const p=d.pivot[b],e=Ms[bi];return [e[0]*p[0]+e[4]*p[1]+e[8]*p[2]+e[12],e[1]*p[0]+e[5]*p[1]+e[9]*p[2]+e[13],e[2]*p[0]+e[6]*p[1]+e[10]*p[2]+e[14]]};
+  const H=W('femur_'+S,fi),K=W('tibia_'+S,ti),A=W('foot_'+S,pi);const u=nz([H[0]-K[0],H[1]-K[1],H[2]-K[2]]),v=nz([A[0]-K[0],A[1]-K[1],A[2]-K[2]]);
+  if(dot(u,v)<Math.cos(80*Math.PI/180))continue;
+  const b=nz([u[0]+v[0],u[1]+v[1],u[2]+v[2]]),ax=nz([u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]);let n=nz([ax[1]*b[2]-ax[2]*b[1],ax[2]*b[0]-ax[0]*b[2],ax[0]*b[1]-ax[1]*b[0]]);if(dot(n,u)<0)n=[-n[0],-n[1],-n[2]];
+  out.push({fi,ti,K,b,n})}return out}
+const KSQ=[0,0,0];
+function bKs(KQ,dom,x,y,z){KSQ[0]=x;KSQ[1]=y;KSQ[2]=z;for(const q of KQ){const sg=dom===q.fi?1:dom===q.ti?-1:0;if(!sg)continue;const px=x-q.K[0],py=y-q.K[1],pz=z-q.K[2];
+  if(px*q.b[0]+py*q.b[1]+pz*q.b[2]<.015)continue;const s=(px*q.n[0]+py*q.n[1]+pz*q.n[2])*sg;if(s<.0015){const m=(.0015-s)*sg;KSQ[0]=x+q.n[0]*m;KSQ[1]=y+q.n[1]*m;KSQ[2]=z+q.n[2]*m}}return KSQ}
 function bProps(key){const T=B.T;if(!B.props){B.props=new T.Group();B.S.add(B.props)}
  for(const c of [...B.props.children]){B.props.remove(c);c.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material){if(m.material.map)m.material.map.dispose();m.material.dispose()}})}B.board=null;
  B.props.visible=!!key;if(!key)return;
  if(key==='pullup'||key==='pullup1'){const r=bPalm('右'),l=bPalm('左');if(!r||!l)return;const len=r.distanceTo(l)+.36;
   const m=new T.Mesh(new T.CylinderGeometry(.014,.014,len,28),new T.MeshStandardMaterial({color:'#4a4e55',metalness:.55,roughness:.35}));m.rotation.z=Math.PI/2;
   m.position.copy(r).add(l).multiplyScalar(.5).add(new T.Vector3(0,.02,.03));B.props.add(m)}
+ if(key==='prep_sh_ext'){const w=new T.Vector3();let ymin=9,ez=-9;
+  for(const o of B.parts){const i=o.userData.info;if(!/humerus|ulna|radius|triceps|biceps brachii|brachialis|anconeus/.test(i.raw))continue;o.updateMatrixWorld(true);const p=o.geometry.attributes.position;
+   for(let q=0;q<p.count;q+=3){w.fromBufferAttribute(p,q).applyMatrix4(o.matrixWorld);if(i.raw==='humerus'&&w.z>ez)ez=w.z}}
+  for(const o of B.parts){const i=o.userData.info;if(!/humerus|ulna|radius|triceps|biceps brachii|brachialis|anconeus/.test(i.raw))continue;const p=o.geometry.attributes.position;
+   for(let q=0;q<p.count;q+=2){w.fromBufferAttribute(p,q).applyMatrix4(o.matrixWorld);if(w.z>ez-.07&&w.y<ymin)ymin=w.y}}
+  if(ymin>8)return;const top=ymin-.003,mat=new T.MeshStandardMaterial({color:'#2b2b2e',roughness:.6,metalness:.2}),z0=ez-.07,z1=ez+.33,W=.44,th=.025;
+  const seat=new T.Mesh(new T.BoxGeometry(W,th,z1-z0),mat);seat.position.set(0,top-th/2,(z0+z1)/2);B.props.add(seat);
+  for(const sx of [-1,1])for(const zz of [z0+.02,z1-.02]){const L=new T.Mesh(new T.CylinderGeometry(.011,.011,top-th,12),mat);L.position.set(sx*(W/2-.02),(top-th)/2,zz);B.props.add(L)}
+  for(const sx of [-1,1]){const P2=new T.Mesh(new T.CylinderGeometry(.011,.011,.42,12),mat);P2.position.set(sx*(W/2-.02),top+.21,z1-.02);B.props.add(P2)}
+  const back=new T.Mesh(new T.BoxGeometry(W,.16,.02),mat);back.position.set(0,top+.34,z1-.02);B.props.add(back)}
  if(key==='lockoff'){const r=bPalm('右');if(!r)return;const c=n=>{const o=B.parts.find(q=>q.userData.info.raw===n&&q.userData.info.side==='右');o.updateMatrixWorld(true);o.geometry.computeBoundingBox();return o.geometry.boundingBox.getCenter(new T.Vector3()).applyMatrix4(o.matrixWorld)};
   const t=c('1st metacarpal bone').sub(c('5th metacarpal bone')),f=c('3d metacarpal bone').sub(c('capitate bone')).normalize(),n=f.clone().cross(t).negate().normalize();
   // 手指骨頂點：找指尖（沿手指方向最遠）與最靠牆的位置
@@ -1205,8 +1333,8 @@ function bProps(key){const T=B.T;if(!B.props){B.props=new T.Group();B.S.add(B.pr
 /* Combo 動作播放：只重算「兩個姿勢之間有變化的骨頭」影響到的頂點（局部快取），其他頂點用目標姿勢一次算好。
    閉鎖鏈：引體向上每一格把身體平移，讓手掌中心固定在單槓上；下犬式每一格繞手掌中心轉動，讓手和腳同時貼地。 */
 const CANIM={pullup:{a:'pullup1',b:'pullup',anchor:'bar',dur:5200},downdog:{a:'downdog0',b:'downdog',anchor:'floor',dur:5600},lockoff:{a:'lockoff0',b:'lockoff',anchor:'hold',dur:5200},
- plank:{a:'plank0',b:'plank',anchor:'floor',dur:5000},sideplank:{a:'sideplank0',b:'sideplank',anchor:'floorz',dur:5000},tadasana:{a:'tadasana0',b:'tadasana',anchor:'feet',dur:5200},parsvottanasana:{a:'parsvo0',b:'parsvo',anchor:'feet',dur:6000}};
-function bCAnimArm(key,pause){if(!B||!B.anim)return;const ok=!!(CANIM[key]&&BSKIN&&B.poseKey);B.anim.k=ok?'cp:'+key:null;
+ plank:{a:'plank0',b:'plank',anchor:'floor',dur:5000},sideplank:{a:'sideplank0',b:'sideplank',anchor:'floorz',dur:5000},tadasana:{a:'tadasana0',b:'tadasana',anchor:'feet',dur:5200},parsvottanasana:{a:'parsvo0',b:'parsvo',anchor:'feet',dur:6000},virasana:{a:'virasana0',b:'virasana',anchor:'feet',dur:5600},prep_psoas:{a:'prep_psoas0',b:'prep_psoas',anchor:'seat',dur:5200},prep_hip:{a:'prep_hip0',b:'prep_hip',anchor:'seat',dur:5200},prep_eagle:{a:'prep_eagle0',b:'prep_eagle',anchor:'seat',dur:5200},chaturanga:{a:'chaturanga67',b:'chaturanga',anchor:'floor',dur:4400},updog:{a:'chaturanga67',b:'updog',anchor:'floor',dur:5200},dandasana:{a:'dandasana0',b:'dandasana',anchor:'feet',dur:5600}};
+function bCAnimArm(key,pause){if(!B||!B.anim)return;if(CANIM[key]&&CANIM[key].noAuto)pause=true;const ok=!!(CANIM[key]&&BSKIN&&B.poseKey);B.anim.k=ok?'cp:'+key:null;
  if(ok&&!pause&&!B.arrows){B.anim.on=true;B.anim.wasOn=false;B.anim.t0=performance.now()}else{B.anim.on=false;B.anim.wasOn=!!(ok&&B.arrows&&!pause)}
  const b=bEl('bplay');if(b){b.hidden=!ok;b.textContent=B.anim.on?'❚❚ 暫停動作':'▶ 播放動作'}}
 function bCAnimLerp(c,s){const d=BSKIN.d,A=d.poses[c.a].rot,Bp=d.poses[c.b].rot,rot={};
@@ -1221,12 +1349,12 @@ function bCAnimPrep(key){const c=CANIM[key];if(B.canimP&&B.canimP.key===key&&B.c
  const rl=r=>new T.Vector3(...(B.poseRot?[0,0,0]:[0,0,0]));
  // 靜止定格的手掌中心（世界座標）＝錨點
  const pr=bPalm('右'),pl=bPalm('左');let anchorW=c.anchor==='hold'||c.anchor==='floorz'?pr.clone():pr.clone().add(pl).multiplyScalar(.5);
- if(c.anchor==='feet'){anchorW=new T.Vector3();let nf=0;const w=new T.Vector3();for(const o of B.parts){const i=o.userData.info;if(i.kind!=='bone'||!/calcane|metatars|of foot|talus/.test(i.raw))continue;o.updateMatrixWorld(true);const p=o.geometry.attributes.position;for(let q=0;q<p.count;q+=5){w.fromBufferAttribute(p,q).applyMatrix4(o.matrixWorld);anchorW.add(w);nf++}}anchorW.divideScalar(nf)}
+ if(c.anchor==='feet'||c.anchor==='seat'){anchorW=new T.Vector3();let nf=0;const w=new T.Vector3();const AR=c.anchor==='seat'?/hip bone|sacrum/:/calcane|metatars|of foot|talus/;for(const o of B.parts){const i=o.userData.info;if(i.kind!=='bone'||!AR.test(i.raw))continue;o.updateMatrixWorld(true);const p=o.geometry.attributes.position;for(let q=0;q<p.count;q+=5){w.fromBufferAttribute(p,q).applyMatrix4(o.matrixWorld);anchorW.add(w);nf++}}anchorW.divideScalar(nf)}
  const L=[],HP=[[],[]],FP=[[],[]],PR=[[],[]];let vi=0;const v=new T.Vector3();
  B.parts.forEach((o,k)=>{const n=d.meshes[k][2],g=o.geometry,p0=g.userData.pos0;if(!p0||p0.count!==n){vi+=n;return}
   o.matrix.copy(o.userData.m0);o.updateMatrixWorld(true);const mw=o.matrixWorld,I=o.matrixWorld.clone().invert().elements;
   const ap=new Float32Array(n*3),idx=[],W=[];const rb=d.rigid[k],nm=d.meshes[k][0];
-  const sd=d.meshes[k][1]==='右'?0:1,isH=rb>=0&&/metacarp|finger|capitate/.test(nm)&&!/foot/.test(nm),isF=rb>=0&&/calcane|metatars|of foot|talus/.test(nm),isP=rb>=0&&/^(2d|3d|4th) metacarpal bone$|^capitate bone$/.test(nm);
+  const sd=d.meshes[k][1]==='右'?0:1,isH=rb>=0&&/metacarp|finger|capitate/.test(nm)&&!/foot/.test(nm),isF=rb>=0&&(c.anchor==='seat'?/hip bone|sacrum/:/calcane|metatars|of foot|talus/).test(nm),isP=rb>=0&&/^(2d|3d|4th) metacarpal bone$|^capitate bone$/.test(nm);
   for(let i=0;i<n;i++){const gv=vi+i;v.fromBufferAttribute(p0,i).applyMatrix4(mw);let x=0,y=0,z=0,aff=false;
    for(let j=0;j<4;j++){const w=WT[4*gv+j];if(!w)continue;const bi=IX[4*gv+j];if(CH.has(bi))aff=true;const e=Ms[bi];x+=w*(e[0]*v.x+e[4]*v.y+e[8]*v.z+e[12]);y+=w*(e[1]*v.x+e[5]*v.y+e[9]*v.z+e[13]);z+=w*(e[2]*v.x+e[6]*v.y+e[10]*v.z+e[14])}
    ap[3*i]=I[0]*x+I[4]*y+I[8]*z+I[12];ap[3*i+1]=I[1]*x+I[5]*y+I[9]*z+I[13];ap[3*i+2]=I[2]*x+I[6]*y+I[10]*z+I[14];
@@ -1243,19 +1371,21 @@ function bCAnimStep(t){const A=B.anim,key=A.k.slice(3),c=CANIM[key];if(!BSKIN||!
  if(B.clast&&t-B.clast<33&&t>B.clast)return;B.clast=t;
  const ph=(Math.max(0,t-A.t0)/c.dur)%1;let s;if(ph<.12)s=1;else if(ph<.5){const u=(ph-.12)/.38;s=1-u*u*(3-2*u)}else if(ph<.62)s=0;else{const u=(ph-.62)/.38;s=u*u*(3-2*u)}
  const {d,IX,WT}=BSKIN,T=B.T,Ms=bSkinMats(d,{rot:bCAnimLerp(c,s)});const first=!B.canimOn;P.n++;
+ const KQ=bKneeSq(d,Ms),DOM=KQ.length?bDom():null;
  for(const e of P.L){if(first){e.g.setAttribute('position',e.ap);e.g.setAttribute('normal',e.an)}
   if(e.dyn){const a=e.ap.array,W=e.W,I=e.I,id=e.idx;
    for(let q=0;q<id.length;q++){const vi=e.vi0+id[q],X=W[3*q],Y=W[3*q+1],Z=W[3*q+2];let x=0,y=0,z=0;
     for(let j=0;j<4;j++){const w=WT[4*vi+j];if(!w)continue;const m=Ms[IX[4*vi+j]];x+=w*(m[0]*X+m[4]*Y+m[8]*Z+m[12]);y+=w*(m[1]*X+m[5]*Y+m[9]*Z+m[13]);z+=w*(m[2]*X+m[6]*Y+m[10]*Z+m[14])}
+    if(DOM&&DOM[vi]!==255){const r=bKs(KQ,DOM[vi],x,y,z);x=r[0];y=r[1];z=r[2]}
     const o=3*id[q];a[o]=I[0]*x+I[4]*y+I[8]*z+I[12];a[o+1]=I[1]*x+I[5]*y+I[9]*z+I[13];a[o+2]=I[2]*x+I[6]*y+I[10]*z+I[14]}
    e.ap.needsUpdate=true;if(first||P.n%4===0)e.g.computeVertexNormals();if(first||P.n%2===0){e.g.computeBoundingBox();e.g.computeBoundingSphere()}}
   else if(first){e.g.computeVertexNormals();e.g.computeBoundingBox();e.g.computeBoundingSphere()}}
  B.canimOn=true;
  const tf=(arr,cb)=>{for(let i=0;i<arr.length;i+=4){const m=Ms[arr[i]],X=arr[i+1],Y=arr[i+2],Z=arr[i+3];cb(m[0]*X+m[4]*Y+m[8]*Z+m[12],m[1]*X+m[5]*Y+m[9]*Z+m[13],m[2]*X+m[6]*Y+m[10]*Z+m[14])}};
  const cen=arrs=>{const v=new T.Vector3();let n=0;for(const A of arrs)tf(A,(x,y,z)=>{v.x+=x;v.y+=y;v.z+=z;n++});return v.divideScalar(n)};
- const an=c.anchor;const pm=an==='feet'?cen(P.FP):(an==='hold'||an==='floorz')?cen([P.PR[0]]):cen(P.PR);
+ const an=c.anchor;const pm=(an==='feet'||an==='seat')?cen(P.FP):(an==='hold'||an==='floorz')?cen([P.PR[0]]):cen(P.PR);
  const G=new T.Matrix4();
- if(an==='bar'||an==='hold'||an==='feet')G.makeTranslation(P.anchorW.x-pm.x,P.anchorW.y-pm.y,P.anchorW.z-pm.z);
+ if(an==='bar'||an==='hold'||an==='feet'||an==='seat')G.makeTranslation(P.anchorW.x-pm.x,P.anchorW.y-pm.y,P.anchorW.z-pm.z);
  else{const zax=an==='floorz';const H=[],F=[];const hs=zax?[P.HP[0]]:P.HP,fs=zax?[P.FP[0]]:P.FP;
   for(const A of hs)tf(A,(x,y,z)=>H.push(y-pm.y,zax?x-pm.x:z-pm.z));for(const A of fs)tf(A,(x,y,z)=>F.push(y-pm.y,zax?x-pm.x:z-pm.z));
   // 繞 x 軸：y'=y·cos−z·sin；繞 z 軸：y'=x·sin+y·cos
